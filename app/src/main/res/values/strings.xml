@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Delify Files</string>
+
+    <string name="tab_files">Tệp</string>
+    <string name="tab_remote">Máy chủ</string>
+    <string name="tab_transfers">Truyền</string>
+    <string name="tab_settings">Cài đặt</string>
+
+    <string name="all_files_title">Cần quyền truy cập tệp</string>
+    <string name="all_files_body">Delify Files cần quyền “Truy cập mọi tệp” để duyệt và quản lý tệp trên thiết bị như một trình quản lý tệp.</string>
+    <string name="all_files_button">Cấp quyền</string>
+    <string name="all_files_granted">Đã có quyền truy cập mọi tệp</string>
+
+    <string name="search_hint">Tìm trong thư mục hiện tại</string>
+    <string name="searching">Đang tìm…</string>
+    <string name="no_items">Thư mục trống</string>
+    <string name="loading">Đang tải…</string>
+    <string name="internal_storage">Bộ nhớ trong</string>
+
+    <string name="menu_new_folder">Tạo thư mục</string>
+    <string name="menu_sort">Sắp xếp</string>
+    <string name="menu_show_hidden">Hiện tệp ẩn</string>
+    <string name="menu_zip">Nén ZIP</string>
+    <string name="menu_extract">Giải nén</string>
+    <string name="menu_refresh">Làm mới</string>
+    <string name="menu_info">Thông tin</string>
+
+    <string name="sort_name">Tên</string>
+    <string name="sort_size">Kích thước</string>
+    <string name="sort_date">Ngày sửa</string>
+    <string name="sort_asc">Tăng dần</string>
+    <string name="sort_desc">Giảm dần</string>
+
+    <string name="action_copy">Sao chép</string>
+    <string name="action_move">Di chuyển</string>
+    <string name="action_delete">Xoá</string>
+    <string name="action_rename">Đổi tên</string>
+    <string name="action_share">Chia sẻ</string>
+    <string name="action_cancel">Huỷ</string>
+    <string name="action_paste">Dán</string>
+    <string name="action_open">Mở</string>
+    <string name="action_upload">Tải lên</string>
+    <string name="action_download">Tải xuống</string>
+    <string name="action_save">Lưu</string>
+    <string name="action_test">Kiểm tra</string>
+    <string name="action_close">Đóng</string>
+    <string name="action_clear">Xoá danh sách</string>
+    <string name="selected_count">Đã chọn %1$d</string>
+
+    <string name="copy_done">Đã sao chép</string>
+    <string name="move_done">Đã di chuyển</string>
+    <string name="delete_done">Đã xoá</string>
+    <string name="operation_failed">Thao tác thất bại: %1$s</string>
+    <string name="confirm_delete_title">Xoá %1$d mục?</string>
+    <string name="confirm_delete_body">Hành động này không thể hoàn tác.</string>
+    <string name="new_folder_title">Tên thư mục mới</string>
+    <string name="rename_title">Đổi tên</string>
+
+    <string name="connections_title">Máy chủ từ xa</string>
+    <string name="add_connection">Thêm kết nối</string>
+    <string name="edit_connection">Sửa kết nối</string>
+    <string name="no_connections">Chưa có kết nối. Thêm S3 hoặc WebDAV để bắt đầu.</string>
+    <string name="conn_name">Tên</string>
+    <string name="conn_provider">Loại</string>
+    <string name="provider_s3">S3 / tương thích S3</string>
+    <string name="provider_webdav">WebDAV</string>
+    <string name="conn_endpoint">Điểm cuối</string>
+    <string name="conn_endpoint_hint">https://s3.eu-central-003.backblazeb2.com</string>
+    <string name="conn_bucket">Bucket</string>
+    <string name="conn_access_key">ID khóa truy cập</string>
+    <string name="conn_secret_key">Khóa bí mật</string>
+    <string name="conn_session_token">Mã phiên (tuỳ chọn)</string>
+    <string name="conn_region">Khu vực</string>
+    <string name="conn_base_path">Đường dẫn mặc định</string>
+    <string name="conn_path_style">Dùng path-style (khuyến nghị cho B2/MinIO)</string>
+    <string name="conn_webdav_user">Tên đăng nhập</string>
+    <string name="conn_webdav_pass">Mật khẩu</string>
+    <string name="conn_delete_title">Xoá kết nối?</string>
+    <string name="conn_saved">Đã lưu kết nối</string>
+    <string name="conn_required_fields">Nhập đủ tên, điểm cuối và thông tin đăng nhập</string>
+    <string name="conn_invalid_url">Điểm cuối không hợp lệ (cần http:// hoặc https://)</string>
+    <string name="test_ok">Kết nối thành công</string>
+    <string name="test_failed">Kiểm tra thất bại</string>
+    <string name="test_running">Đang kiểm tra…</string>
+    <string name="test_list_ok">Đọc danh sách: OK</string>
+    <string name="test_write_ok">Ghi thử: OK</string>
+    <string name="test_delete_ok">Xoá thử: OK</string>
+    <string name="test_step_failed">%1$s: %2$s</string>
+
+    <string name="remote_browser_title">%1$s</string>
+    <string name="remote_empty">Không có tệp</string>
+    <string name="remote_new_folder">Thư mục mới</string>
+    <string name="upload_pick">Chọn tệp để tải lên</string>
+    <string name="download_done">Đã tải xuống: %1$s</string>
+    <string name="download_subdir">Delify Files</string>
+
+    <string name="transfers_title">Truyền tệp</string>
+    <string name="transfers_empty">Chưa có lượt truyền nào</string>
+    <string name="transfer_upload">Tải lên</string>
+    <string name="transfer_download">Tải xuống</string>
+    <string name="transfer_running">Đang truyền</string>
+    <string name="transfer_done">Hoàn tất</string>
+    <string name="transfer_failed">Lỗi</string>
+    <string name="transfer_cancelled">Đã huỷ</string>
+
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_about">Giới thiệu</string>
+    <string name="settings_version">Phiên bản %1$s</string>
+    <string name="settings_about_body">Delify Files là trình quản lý tệp của Delify Solutions (delify.vn): duyệt bộ nhớ trong, nén/giải nén ZIP, kết nối S3-compatible (Backblaze B2, MinIO, R2…) và WebDAV.</string>
+    <string name="settings_security_note">Thông tin đăng nhập được lưu cục bộ trên thiết bị. Chỉ dùng cho mục đích thử nghiệm.</string>
+    <string name="settings_storage">Dung lượng</string>
+    <string name="settings_storage_value">%1$s trống / %2$s</string>
+</resources>

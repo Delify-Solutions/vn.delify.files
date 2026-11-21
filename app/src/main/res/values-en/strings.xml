@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Delify Files</string>
+
+    <string name="tab_files">Files</string>
+    <string name="tab_remote">Remote</string>
+    <string name="tab_transfers">Transfers</string>
+    <string name="tab_settings">Settings</string>
+
+    <string name="all_files_title">All files access required</string>
+    <string name="all_files_body">Delify Files needs “All files access” to browse and manage files on this device like a file manager.</string>
+    <string name="all_files_button">Grant access</string>
+    <string name="all_files_granted">All files access granted</string>
+
+    <string name="search_hint">Search in current folder</string>
+    <string name="searching">Searching…</string>
+    <string name="no_items">This folder is empty</string>
+    <string name="loading">Loading…</string>
+    <string name="internal_storage">Internal storage</string>
+
+    <string name="menu_new_folder">New folder</string>
+    <string name="menu_sort">Sort</string>
+    <string name="menu_show_hidden">Show hidden files</string>
+    <string name="menu_zip">Compress to ZIP</string>
+    <string name="menu_extract">Extract</string>
+    <string name="menu_refresh">Refresh</string>
+    <string name="menu_info">Info</string>
+
+    <string name="sort_name">Name</string>
+    <string name="sort_size">Size</string>
+    <string name="sort_date">Date modified</string>
+    <string name="sort_asc">Ascending</string>
+    <string name="sort_desc">Descending</string>
+
+    <string name="action_copy">Copy</string>
+    <string name="action_move">Move</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_share">Share</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_paste">Paste</string>
+    <string name="action_open">Open</string>
+    <string name="action_upload">Upload</string>
+    <string name="action_download">Download</string>
+    <string name="action_save">Save</string>
+    <string name="action_test">Test</string>
+    <string name="action_close">Close</string>
+    <string name="action_clear">Clear list</string>
+    <string name="selected_count">%1$d selected</string>
+
+    <string name="copy_done">Copied</string>
+    <string name="move_done">Moved</string>
+    <string name="delete_done">Deleted</string>
+    <string name="operation_failed">Operation failed: %1$s</string>
+    <string name="confirm_delete_title">Delete %1$d items?</string>
+    <string name="confirm_delete_body">This cannot be undone.</string>
+    <string name="new_folder_title">New folder name</string>
+    <string name="rename_title">Rename</string>
+
+    <string name="connections_title">Remote servers</string>
+    <string name="add_connection">Add connection</string>
+    <string name="edit_connection">Edit connection</string>
+    <string name="no_connections">No connections yet. Add S3 or WebDAV to get started.</string>
+    <string name="conn_name">Name</string>
+    <string name="conn_provider">Type</string>
+    <string name="provider_s3">S3 / S3-compatible</string>
+    <string name="provider_webdav">WebDAV</string>
+    <string name="conn_endpoint">Endpoint</string>
+    <string name="conn_endpoint_hint">https://s3.eu-central-003.backblazeb2.com</string>
+    <string name="conn_bucket">Bucket</string>
+    <string name="conn_access_key">Access key ID</string>
+    <string name="conn_secret_key">Secret key</string>
+    <string name="conn_session_token">Session token (optional)</string>
+    <string name="conn_region">Region</string>
+    <string name="conn_base_path">Base path</string>
+    <string name="conn_path_style">Use path-style (recommended for B2/MinIO)</string>
+    <string name="conn_webdav_user">Username</string>
+    <string name="conn_webdav_pass">Password</string>
+    <string name="conn_delete_title">Delete connection?</string>
+    <string name="conn_saved">Connection saved</string>
+    <string name="conn_required_fields">Name, endpoint and credentials are required</string>
+    <string name="conn_invalid_url">Endpoint is invalid (http:// or https:// required)</string>
+    <string name="test_ok">Connection succeeded</string>
+    <string name="test_failed">Test failed</string>
+    <string name="test_running">Testing…</string>
+    <string name="test_list_ok">List read: OK</string>
+    <string name="test_write_ok">Probe write: OK</string>
+    <string name="test_delete_ok">Probe delete: OK</string>
+    <string name="test_step_failed">%1$s: %2$s</string>
+
+    <string name="remote_browser_title">%1$s</string>
+    <string name="remote_empty">No files</string>
+    <string name="remote_new_folder">New folder</string>
+    <string name="upload_pick">Pick a file to upload</string>
+    <string name="download_done">Downloaded: %1$s</string>
+    <string name="download_subdir">Delify Files</string>
+
+    <string name="transfers_title">Transfers</string>
+    <string name="transfers_empty">No transfers yet</string>
+    <string name="transfer_upload">Upload</string>
+    <string name="transfer_download">Download</string>
+    <string name="transfer_running">Transferring</string>
+    <string name="transfer_done">Done</string>
+    <string name="transfer_failed">Failed</string>
+    <string name="transfer_cancelled">Cancelled</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_about_body">Delify Files by Delify Solutions (delify.vn) is a minimal file manager: browse local storage, zip/unzip, and connect to S3-compatible storage (Backblaze B2, MinIO, R2…) and WebDAV.</string>
+    <string name="settings_security_note">Credentials are stored locally on the device. For testing only.</string>
+    <string name="settings_storage">Storage</string>
+    <string name="settings_storage_value">%1$s free / %2$s</string>
+</resources>
