@@ -139,7 +139,7 @@ class LoopbackOAuthServer(
 
     private fun successPage(): String = page(
         title = "Đăng nhập thành công",
-        body = "Bạn có thể đóng tab này và quay lại Delify Files.",
+        body = "Bạn có thể đóng tab này và quay lại DeFiles.",
     )
 
     private fun failurePage(message: String): String = page(

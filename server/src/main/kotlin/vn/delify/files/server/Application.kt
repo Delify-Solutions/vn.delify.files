@@ -42,7 +42,7 @@ fun main() {
     }
 
     log.info(
-        "Starting Delify Files sync server on {}:{} (data={}, quotaBytes={}, providers={})",
+        "Starting DeFiles sync server on {}:{} (data={}, quotaBytes={}, providers={})",
         config.host,
         config.port,
         config.dataDir,

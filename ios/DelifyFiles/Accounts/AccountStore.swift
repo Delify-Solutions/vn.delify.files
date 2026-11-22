@@ -94,12 +94,12 @@ final class AccountStore {
                 ? try await api.register(
                     email: email,
                     password: password,
-                    deviceName: "iPhone · Delify Files"
+                    deviceName: "iPhone · DeFiles"
                 )
                 : try await api.login(
                     email: email,
                     password: password,
-                    deviceName: "iPhone · Delify Files"
+                    deviceName: "iPhone · DeFiles"
                 )
             try await completeAuth(result, client: api)
         } catch {
@@ -122,7 +122,7 @@ final class AccountStore {
                 code: authorization.code,
                 codeVerifier: authorization.codeVerifier,
                 redirectUri: authorization.redirectUri,
-                deviceName: "iPhone · Delify Files"
+                deviceName: "iPhone · DeFiles"
             )
             try await completeAuth(result, client: api)
         } catch let error as OAuthError {

@@ -24,24 +24,34 @@ data class StoredConnection(
 object AppPaths {
     private val osName: String = System.getProperty("os.name").orEmpty().lowercase()
 
-    /** Platform configuration directory, e.g. ~/Library/Application Support/Delify Files. */
+    /** Platform configuration directory, e.g. ~/Library/Application Support/DeFiles. */
     val configDir: File by lazy {
-        when {
-            osName.contains("mac") -> File(
-                System.getProperty("user.home"),
-                "Library/Application Support/Delify Files",
-            )
-            osName.contains("win") -> {
-                val base = System.getenv("APPDATA")
-                    ?: File(System.getProperty("user.home"), "AppData/Roaming").absolutePath
-                File(base, "Delify Files")
+        val dir = resolveConfigDir("DeFiles", "defiles")
+        if (!dir.exists()) {
+            // Keep account/connection state from the 0.3.x "Delify Files" builds.
+            val legacy = resolveConfigDir("Delify Files", "delify-files")
+            if (legacy.exists()) {
+                runCatching { legacy.copyRecursively(dir, overwrite = false) }
             }
-            else -> {
-                val base = System.getenv("XDG_CONFIG_HOME")
-                    ?.takeIf { it.isNotBlank() }
-                    ?: File(System.getProperty("user.home"), ".config").absolutePath
-                File(base, "delify-files")
-            }
+        }
+        dir
+    }
+
+    private fun resolveConfigDir(dirName: String, linuxName: String): File = when {
+        osName.contains("mac") -> File(
+            System.getProperty("user.home"),
+            "Library/Application Support/$dirName",
+        )
+        osName.contains("win") -> {
+            val base = System.getenv("APPDATA")
+                ?: File(System.getProperty("user.home"), "AppData/Roaming").absolutePath
+            File(base, dirName)
+        }
+        else -> {
+            val base = System.getenv("XDG_CONFIG_HOME")
+                ?.takeIf { it.isNotBlank() }
+                ?: File(System.getProperty("user.home"), ".config").absolutePath
+            File(base, linuxName)
         }
     }
 
@@ -159,7 +169,7 @@ class ConnectionsRepository(
         return try {
             ConnectionsJson.decode(file.readText(Charsets.UTF_8))
         } catch (t: Throwable) {
-            System.err.println("Delify Files: cannot read ${file.name}: ${t.message}")
+            System.err.println("DeFiles: cannot read ${file.name}: ${t.message}")
             emptyList()
         }
     }

@@ -13,7 +13,7 @@ Redirect URIs used by the clients:
 | Web/dev fallback | `http://127.0.0.1:8787/auth/callback` |
 
 Register both the custom scheme and the loopback form where the provider allows it.
-Loopback redirects are accepted by the Delify server for any port on
+Loopback redirects are accepted by the DeFiles server for any port on
 `127.0.0.1`/`localhost` with path `/auth/callback`.
 
 ## Google

@@ -1,7 +1,7 @@
-# Delify Files — iOS
+# DeFiles — iOS
 
 SwiftUI app for iOS 17+ (Swift 6, Xcode 26.6) by Delify Solutions.
-Bundle id: `vn.delify.files`. Display name: **Delify Files**.
+Bundle id: `vn.delify.files`. Display name: **DeFiles**.
 
 The app is a native client for the same remote protocols and encrypted file
 format as the Android/Kotlin core in `core/`:
@@ -178,7 +178,7 @@ documented JSON/nulls, PKCE S256 vector), and `VaultMergerTests` (the Kotlin
 - Encrypted file names lose the `.enc` suffix in lists (`EncFile.displayName`).
 - Preview images, video (AVPlayer), audio (custom player), and text. Other
   formats can be shared/opened with another app.
-- Download saves into `Documents/Delify Files/<connection>/`.
+- Download saves into `Documents/DeFiles/<connection>/`.
 - Passphrase prompts verify the first AES-GCM chunk before use. Passphrases are
   cached only in memory for the process lifetime; derived PBKDF2 keys are also
   cached in memory (`EncFile`).

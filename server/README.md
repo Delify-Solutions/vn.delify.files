@@ -1,6 +1,6 @@
-# Delify Files sync server
+# DeFiles sync server
 
-Self-hostable authentication and encrypted-vault sync service for Delify Files.
+Self-hostable authentication and encrypted-vault sync service for DeFiles.
 The server stores only ciphertext: it never sees the vault passphrase, plaintext file
 names, or plaintext bytes. It implements the contract in
 [`../docs/accounts-sync.md`](../docs/accounts-sync.md).

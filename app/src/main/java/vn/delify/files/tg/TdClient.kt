@@ -177,7 +177,7 @@ object TdClient {
             .put("api_id", BuildConfig.TELEGRAM_API_ID)
             .put("api_hash", BuildConfig.TELEGRAM_API_HASH)
             .put("system_language_code", "vi")
-            .put("device_model", "Delify Files")
+            .put("device_model", "DeFiles")
             .put("system_version", "Android " + android.os.Build.VERSION.RELEASE)
             .put("application_version", BuildConfig.VERSION_NAME)
         sendRaw(json)
@@ -330,7 +330,7 @@ object TdClient {
                                     .put(
                                         "text",
                                         t("formattedText")
-                                            .put("text", "Delify Files đã kết nối Saved Messages")
+                                            .put("text", "DeFiles đã kết nối Saved Messages")
                                             .put("entities", JSONArray())
                                     )
                                     .put("link_preview_options", JSONObject.NULL)

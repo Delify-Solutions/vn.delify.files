@@ -35,7 +35,7 @@ class AccountScreenshotsTest {
         render(
             state = AccountUiState(
                 baseUrl = "http://127.0.0.1:8787",
-                vaultFolder = File(System.getProperty("user.home"), "Delify Files").absolutePath,
+                vaultFolder = File(System.getProperty("user.home"), "DeFiles").absolutePath,
                 providers = providers,
                 providersLoaded = true,
             ),
@@ -44,13 +44,13 @@ class AccountScreenshotsTest {
         render(
             state = AccountUiState(
                 baseUrl = "http://127.0.0.1:8787",
-                vaultFolder = File(System.getProperty("user.home"), "Delify Files").absolutePath,
+                vaultFolder = File(System.getProperty("user.home"), "DeFiles").absolutePath,
                 providers = providers,
                 providersLoaded = true,
                 user = SyncUser(
                     id = "user-1",
                     email = "login@example.com",
-                    displayName = "Delify User",
+                    displayName = "DeFiles User",
                 ),
                 vault = VaultStatus.LOCKED,
                 needsSetup = true,
@@ -60,13 +60,13 @@ class AccountScreenshotsTest {
         render(
             state = AccountUiState(
                 baseUrl = "http://127.0.0.1:8787",
-                vaultFolder = File(System.getProperty("user.home"), "Delify Files").absolutePath,
+                vaultFolder = File(System.getProperty("user.home"), "DeFiles").absolutePath,
                 providers = providers,
                 providersLoaded = true,
                 user = SyncUser(
                     id = "user-1",
                     email = "login@example.com",
-                    displayName = "Delify User",
+                    displayName = "DeFiles User",
                 ),
                 vault = VaultStatus.UNLOCKED,
                 revision = 12,

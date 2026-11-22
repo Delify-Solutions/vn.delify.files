@@ -283,10 +283,10 @@ fun RemoteBrowserScreen(
                 passphraseForConnection("Nhập mã khoá để mã hoá tệp tải lên")
             } else null
             if (connection.encryptUploads && pass == null) {
-                Log.w("DelifyFiles", "upload aborted: no passphrase")
+                Log.w("DeFiles", "upload aborted: no passphrase")
                 return@launch
             }
-            Log.d("DelifyFiles", "upload uri=$uri name=$name passLen=${pass?.length}")
+            Log.d("DeFiles", "upload uri=$uri name=$name passLen=${pass?.length}")
 
             val failure = withContext(Dispatchers.IO) {
                 var local: File? = null
@@ -299,7 +299,7 @@ fun RemoteBrowserScreen(
                     input.use { source ->
                         localFile.outputStream().use { target -> source.copyTo(target) }
                     }
-                    Log.d("DelifyFiles", "copied local file size=${localFile.length()}")
+                    Log.d("DeFiles", "copied local file size=${localFile.length()}")
                     var key = joinPrefix(targetPrefix, name)
                     transferId = TransferManager.add(name, TransferDirection.UPLOAD, localFile.length())
                     if (pass != null) {
@@ -309,11 +309,11 @@ fun RemoteBrowserScreen(
                             val encrypted = EncFile.encryptFile(localFile, pass, temp) { done ->
                                 TransferManager.progress(transferId, done)
                             }
-                            Log.d("DelifyFiles", "encrypted size=${encrypted.encryptedSize} key=$key")
+                            Log.d("DeFiles", "encrypted size=${encrypted.encryptedSize} key=$key")
                             active.put(encrypted.file, key, encrypted.sha256Hex) { done ->
                                 TransferManager.progress(transferId, done)
                             }
-                            Log.d("DelifyFiles", "put finished key=$key")
+                            Log.d("DeFiles", "put finished key=$key")
                         } finally {
                             temp.delete()
                         }
@@ -325,7 +325,7 @@ fun RemoteBrowserScreen(
                     TransferManager.finish(transferId)
                     null
                 } catch (t: Throwable) {
-                    Log.e("DelifyFiles", "upload failed", t)
+                    Log.e("DeFiles", "upload failed", t)
                     if (transferId > 0) TransferManager.finish(transferId, humanizeError(t))
                     humanizeError(t)
                 } finally {

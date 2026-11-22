@@ -1,6 +1,6 @@
 # Accounts, sync, and zero-knowledge encryption
 
-Delify Files syncs an encrypted vault (folder tree + file blobs) between devices.
+DeFiles syncs an encrypted vault (folder tree + file blobs) between devices.
 The sync server never receives the vault passphrase, plaintext file names, or plaintext bytes.
 
 ## Threat model / guarantees

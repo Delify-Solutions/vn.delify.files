@@ -197,7 +197,7 @@ private fun Sidebar(
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(
-                            "Delify Files",
+                            "DeFiles",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -252,7 +252,7 @@ private fun Sidebar(
             }
             SidebarItem(
                 icon = Icons.Outlined.FolderShared,
-                label = File(account.vaultFolder).name.ifBlank { "Kho Delify" },
+                label = File(account.vaultFolder).name.ifBlank { "Kho DeFiles" },
                 selected = false,
                 compact = compact,
                 onClick = onOpenVault,

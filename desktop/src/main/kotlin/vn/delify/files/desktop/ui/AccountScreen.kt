@@ -218,7 +218,7 @@ private fun ServerSettings(
     LaunchedEffect(state.baseUrl) { url = state.baseUrl }
     SectionCard(
         title = "Máy chủ đồng bộ",
-        subtitle = "Delify Sync API. Mặc định http://127.0.0.1:8787 khi chạy cục bộ.",
+        subtitle = "DeFiles Sync API. Mặc định http://127.0.0.1:8787 khi chạy cục bộ.",
         trailing = {
             TextButton(onClick = onRefreshProviders, enabled = !state.busy) {
                 Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -262,7 +262,7 @@ private fun AuthPanel(
 
     SectionCard(
         title = "Đăng nhập",
-        subtitle = "Tài khoản Delify tách biệt với mã khoá của kho dữ liệu.",
+        subtitle = "Tài khoản DeFiles tách biệt với mã khoá của kho dữ liệu.",
     ) {
         OutlinedTextField(
             value = email,

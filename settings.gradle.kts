@@ -13,7 +13,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "DelifyFiles"
+rootProject.name = "DeFiles"
 include(":app")
 include(":core")
 include(":desktop")

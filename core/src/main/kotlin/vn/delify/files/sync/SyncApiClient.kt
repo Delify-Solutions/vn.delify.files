@@ -350,7 +350,7 @@ class SyncApiClient(
 
     companion object {
         const val DEFAULT_BASE_URL = "http://127.0.0.1:8787"
-        const val DEFAULT_DEVICE_NAME = "Delify Files"
+        const val DEFAULT_DEVICE_NAME = "DeFiles"
 
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
         private val OCTET_STREAM_MEDIA_TYPE = "application/octet-stream".toMediaType()

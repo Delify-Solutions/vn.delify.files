@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Delify Files</string>
+    <string name="app_name">DeFiles</string>
 
     <string name="tab_files">Tệp</string>
     <string name="tab_remote">Máy chủ</string>
@@ -8,7 +8,7 @@
     <string name="tab_settings">Cài đặt</string>
 
     <string name="all_files_title">Cần quyền truy cập tệp</string>
-    <string name="all_files_body">Delify Files cần quyền “Truy cập mọi tệp” để duyệt và quản lý tệp trên thiết bị như một trình quản lý tệp.</string>
+    <string name="all_files_body">DeFiles cần quyền “Truy cập mọi tệp” để duyệt và quản lý tệp trên thiết bị như một trình quản lý tệp.</string>
     <string name="all_files_button">Cấp quyền</string>
     <string name="all_files_granted">Đã có quyền truy cập mọi tệp</string>
 
@@ -93,7 +93,7 @@
     <string name="remote_new_folder">Thư mục mới</string>
     <string name="upload_pick">Chọn tệp để tải lên</string>
     <string name="download_done">Đã tải xuống: %1$s</string>
-    <string name="download_subdir">Delify Files</string>
+    <string name="download_subdir">DeFiles</string>
 
     <string name="transfers_title">Truyền tệp</string>
     <string name="transfers_empty">Chưa có lượt truyền nào</string>
@@ -107,7 +107,7 @@
     <string name="settings_title">Cài đặt</string>
     <string name="settings_about">Giới thiệu</string>
     <string name="settings_version">Phiên bản %1$s</string>
-    <string name="settings_about_body">Delify Files là trình quản lý tệp của Delify Solutions (delify.vn): duyệt bộ nhớ trong, nén/giải nén ZIP, kết nối S3-compatible (Backblaze B2, MinIO, R2…) và WebDAV.</string>
+    <string name="settings_about_body">DeFiles là trình quản lý tệp của Delify Solutions (delify.vn): duyệt bộ nhớ trong, nén/giải nén ZIP, kết nối S3-compatible (Backblaze B2, MinIO, R2…) và WebDAV.</string>
     <string name="settings_security_note">Thông tin đăng nhập được lưu cục bộ trên thiết bị. Chỉ dùng cho mục đích thử nghiệm.</string>
     <string name="settings_storage">Dung lượng</string>
     <string name="settings_storage_value">%1$s trống / %2$s</string>

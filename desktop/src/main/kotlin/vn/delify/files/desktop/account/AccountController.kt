@@ -220,7 +220,7 @@ class AccountController(
 
     /**
      * Runs the PKCE flow: loopback server + system browser, then exchanges the code with the
-     * Delify server. The state parameter is validated by [OAuthCallback] before the code is used.
+     * DeFiles server. The state parameter is validated by [OAuthCallback] before the code is used.
      */
     suspend fun signInWithOAuth(providerId: String) {
         val provider = _state.value.providers.firstOrNull { it.id == providerId }

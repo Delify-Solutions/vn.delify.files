@@ -14,7 +14,7 @@ fun main() = application {
     val account = remember { AccountController() }
     Window(
         onCloseRequest = ::exitApplication,
-        title = "Delify Files",
+        title = "DeFiles",
         state = rememberWindowState(width = 1100.dp, height = 760.dp),
     ) {
         LaunchedEffect(Unit) {

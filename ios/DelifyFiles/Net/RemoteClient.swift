@@ -216,7 +216,7 @@ enum LocalPaths {
 
     static func downloadsFolder(connectionName: String) -> URL {
         let folder = documents
-            .appendingPathComponent("Delify Files", isDirectory: true)
+            .appendingPathComponent("DeFiles", isDirectory: true)
             .appendingPathComponent(KeyUtils.safeName(connectionName), isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder

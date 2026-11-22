@@ -45,7 +45,7 @@ data class AccountSession(
     val folderBaselinePending: Boolean = false,
 )
 
-internal fun defaultVaultFolder(): File = File(System.getProperty("user.home"), "Delify Files")
+internal fun defaultVaultFolder(): File = File(System.getProperty("user.home"), "DeFiles")
 
 /**
  * Persists the session (JWT, account metadata, revision) and the encrypted local manifest.
@@ -63,7 +63,7 @@ class AccountStore(val dir: File = AppPaths.configDir) {
             AccountStoreJson.decodeSession(sessionFile.readText(Charsets.UTF_8))
         } catch (t: Throwable) {
             // Never echo the file content: it contains the bearer token.
-            System.err.println("Delify Files: cannot read account.json (${t.javaClass.simpleName})")
+            System.err.println("DeFiles: cannot read account.json (${t.javaClass.simpleName})")
             AccountSession()
         }
     }

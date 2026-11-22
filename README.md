@@ -1,4 +1,4 @@
-# Delify Files
+# DeFiles
 
 File manager by [Delify Solutions](https://delify.vn) — local storage, ZIP, S3-compatible
 object storage, WebDAV, and Telegram storage. End-to-end encryption for uploads.
@@ -67,7 +67,7 @@ Byte-compatible on Android, desktop, and iOS.
 
 ## Accounts and sync
 
-Delify Files supports email/password and OAuth/OIDC logins (Google, Microsoft/Outlook,
+DeFiles supports email/password and OAuth/OIDC logins (Google, Microsoft/Outlook,
 Discord, Telegram) against the self-hostable sync server in `server/`.
 
 - The account identifies the user; the **vault passphrase** is separate and never
@@ -87,9 +87,9 @@ Discord, Telegram) against the self-hostable sync server in `server/`.
 
 ## Status
 
-- Android `0.3.0`: local files, ZIP, S3, WebDAV, Telegram, encrypted uploads, media
+- Android `0.3.1`: local files, ZIP, S3, WebDAV, Telegram, encrypted uploads, media
   preview, accounts (email/password + Google/Microsoft/Discord/Telegram OAuth) and
-  encrypted vault sync. APK: `DelifyFiles-0.3.0-debug.apk`.
+  encrypted vault sync. APK: `DeFiles-0.3.1-debug.apk`.
 - Desktop macOS/Windows: local files, ZIP, S3, WebDAV, encrypted remote files,
   accounts + encrypted vault sync (`.dmg` built; `.msi` via Windows CI).
 - iOS: local files, S3, WebDAV, encrypted remote files, accounts + encrypted vault

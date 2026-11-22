@@ -158,7 +158,7 @@ struct SyncHttpError: Error, LocalizedError, Sendable, Equatable {
 /// share between the account UI and the background sync engine.
 actor SyncApiClient {
     static let defaultBaseURL = "http://127.0.0.1:8787"
-    static let defaultDeviceName = "Delify Files iOS"
+    static let defaultDeviceName = "DeFiles iOS"
 
     nonisolated let baseURL: URL
     private nonisolated let session: URLSession

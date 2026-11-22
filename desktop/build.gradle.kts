@@ -36,9 +36,9 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi)
-            packageName = "Delify Files"
-            packageVersion = "1.0.0"
-            description = "Delify Files - trình quản lý tệp cho S3 và WebDAV"
+            packageName = "DeFiles"
+            packageVersion = "1.0.1"
+            description = "DeFiles - trình quản lý tệp cho S3 và WebDAV"
             vendor = "Delify Solutions"
             copyright = "© Delify Solutions (delify.vn)"
 
@@ -54,11 +54,11 @@ compose.desktop {
 
             macOS {
                 bundleID = "vn.delify.files.desktop"
-                dockName = "Delify Files"
+                dockName = "DeFiles"
             }
 
             windows {
-                menuGroup = "Delify Files"
+                menuGroup = "DeFiles"
                 upgradeUuid = "4b7f9a52-6d1c-4a8e-9d3c-2f6bb0a1c9e7"
                 // Stable per-machine install directory. packageMsi must be run on Windows.
                 menu = true

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+
+- Rebranded the product to **DeFiles** by Delify Solutions (delify.vn).
+- Android `0.3.1`, desktop `1.0.1`, iOS `1.0.1` builds.
+- Desktop migrates existing `Delify Files` config data to `DeFiles`.
+- Android package and OAuth redirect scheme stay `vn.delify.files` / `delifyfiles`
+  so existing installs and registered OAuth clients keep working.
+
 ## 0.3.0
 
 ### Accounts and sync
