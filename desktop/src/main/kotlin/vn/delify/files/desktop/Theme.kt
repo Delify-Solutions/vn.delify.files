@@ -1,0 +1,71 @@
+package vn.delify.files.desktop
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+
+val DelifyBlue = Color(0xFF5B9CFF)
+val DelifyTeal = Color(0xFF4FD1C5)
+val DelifySurface = Color(0xFF141A23)
+val DelifySurfaceAlt = Color(0xFF1B2330)
+val DelifyBackground = Color(0xFF0D1117)
+val DelifyOutline = Color(0xFF2B3646)
+val DelifyText = Color(0xFFE9EEF7)
+val DelifyMuted = Color(0xFF9AA7BA)
+val DelifyDanger = Color(0xFFFF7A7A)
+val DelifySuccess = Color(0xFF5AD49A)
+val DelifyWarning = Color(0xFFFFC46B)
+
+private val DelifyColors = darkColorScheme(
+    primary = DelifyBlue,
+    onPrimary = Color(0xFF061A33),
+    primaryContainer = Color(0xFF17365F),
+    onPrimaryContainer = Color(0xFFD8E7FF),
+    secondary = DelifyTeal,
+    onSecondary = Color(0xFF04201C),
+    secondaryContainer = Color(0xFF123B35),
+    onSecondaryContainer = Color(0xFFC7F5EE),
+    tertiary = DelifyWarning,
+    onTertiary = Color(0xFF2A1B00),
+    background = DelifyBackground,
+    onBackground = DelifyText,
+    surface = DelifySurface,
+    onSurface = DelifyText,
+    surfaceVariant = DelifySurfaceAlt,
+    onSurfaceVariant = DelifyMuted,
+    outline = DelifyOutline,
+    outlineVariant = Color(0xFF212B3A),
+    error = DelifyDanger,
+    onError = Color(0xFF350606),
+    errorContainer = Color(0xFF4A1818),
+    onErrorContainer = Color(0xFFFFDAD6),
+    inverseSurface = Color(0xFFE9EEF7),
+    inverseOnSurface = Color(0xFF131820),
+    scrim = Color(0xCC000000),
+)
+
+private val DelifyTypography = Typography(
+    titleLarge = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp),
+    titleMedium = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+    titleSmall = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium),
+    bodyLarge = TextStyle(fontSize = 14.sp),
+    bodyMedium = TextStyle(fontSize = 13.sp),
+    bodySmall = TextStyle(fontSize = 12.sp),
+    labelLarge = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium),
+    labelMedium = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium),
+    labelSmall = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.2.sp),
+)
+
+@Composable
+fun DelifyTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = DelifyColors,
+        typography = DelifyTypography,
+        content = content,
+    )
+}

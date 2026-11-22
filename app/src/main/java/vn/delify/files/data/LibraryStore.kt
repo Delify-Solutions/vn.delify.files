@@ -230,6 +230,40 @@ object LibraryStore {
         }
     }
 
+    /**
+     * Inserts or updates a synced folder. Creation time is preserved for existing rows;
+     * the id comes from the vault manifest so both devices agree on it.
+     */
+    fun upsertFolder(folder: LibraryFolder) {
+        if (folder.id == ROOT_ID) return
+        synchronized(lock) {
+            val existing = _folders.value.firstOrNull { it.id == folder.id }
+            _folders.value = if (existing == null) {
+                _folders.value + folder
+            } else {
+                _folders.value.map {
+                    if (it.id == folder.id) folder.copy(createdAt = it.createdAt) else it
+                }
+            }
+            persist()
+        }
+    }
+
+    /** Inserts or updates a synced item, preserving local-only fields like [localPath]. */
+    fun upsertItem(item: LibraryItem) {
+        synchronized(lock) {
+            val existing = _items.value.firstOrNull { it.id == item.id }
+            _items.value = if (existing == null) {
+                _items.value + item
+            } else {
+                _items.value.map {
+                    if (it.id == item.id) item.copy(addedAt = it.addedAt) else it
+                }
+            }
+            persist()
+        }
+    }
+
     fun updateItem(item: LibraryItem) {
         synchronized(lock) {
             _items.value = _items.value.map { if (it.id == item.id) item else it }

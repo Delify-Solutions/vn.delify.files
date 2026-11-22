@@ -1,0 +1,33 @@
+name: Desktop
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            task: packageDmg
+          - os: windows-latest
+            task: packageMsi
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Package
+        shell: bash
+        run: ./gradlew --no-daemon :desktop:${{ matrix.task }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DelifyFiles-desktop-${{ matrix.os }}
+          path: desktop/build/compose/binaries/main/**

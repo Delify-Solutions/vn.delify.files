@@ -12,6 +12,7 @@ import android.os.StatFs
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -27,6 +28,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
@@ -57,15 +60,23 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import vn.delify.files.R
+import vn.delify.files.data.account.AccountController
+import vn.delify.files.data.account.AccountState
 import vn.delify.files.util.formatBytes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun SettingsScreen(snackbar: (String) -> Unit, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    snackbar: (String) -> Unit,
+    onOpenAccount: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val currentSnackbar by rememberUpdatedState(snackbar)
+    val accountState by AccountController.state.collectAsStateWithLifecycle()
 
     val storage by produceState<Pair<Long, Long>?>(initialValue = null) {
         value = withContext(Dispatchers.IO) {
@@ -203,6 +214,43 @@ fun SettingsScreen(snackbar: (String) -> Unit, modifier: Modifier = Modifier) {
             }
         }
 
+        // ---- Account & sync ----
+        SettingsCard {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenAccount)
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.CloudSync,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = "Tài khoản & đồng bộ",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = accountSubtitle(accountState),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Filled.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+
         // ---- Security ----
         SettingsCard {
             SectionHeader(
@@ -235,6 +283,15 @@ fun SettingsScreen(snackbar: (String) -> Unit, modifier: Modifier = Modifier) {
             )
         }
     }
+}
+
+private fun accountSubtitle(state: AccountState): String = when (state) {
+    is AccountState.SignedOut -> "Chưa đăng nhập"
+    is AccountState.NeedsVault -> "Cần tạo kho mã hoá · ${state.user.email}"
+    is AccountState.NeedsUnlock -> "Cần mở khoá · ${state.user.email}"
+    is AccountState.Unlocked -> "Đã mở khoá · ${state.user.email}"
+    is AccountState.Syncing -> "Đang đồng bộ · ${state.user.email}"
+    is AccountState.Error -> state.previous?.let { accountSubtitle(it) } ?: "Đã xảy ra lỗi"
 }
 
 @Composable

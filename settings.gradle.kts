@@ -15,3 +15,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "DelifyFiles"
 include(":app")
+include(":core")
+include(":desktop")
+include(":server")

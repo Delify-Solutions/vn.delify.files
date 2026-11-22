@@ -61,6 +61,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import vn.delify.files.R
 import vn.delify.files.data.Connection
+import vn.delify.files.ui.account.AccountScreen
 import vn.delify.files.ui.library.LibraryScreen
 import vn.delify.files.ui.preview.ImagePreviewScreen
 import vn.delify.files.ui.preview.VideoPreviewScreen
@@ -80,6 +81,7 @@ sealed interface Route {
     data class Remote(val connectionId: String, val prefix: String) : Route
     data object Transfers : Route
     data object Settings : Route
+    data object Account : Route
     data class Image(val connectionId: String, val key: String) : Route
     data class Video(val connectionId: String, val key: String) : Route
 }
@@ -205,7 +207,14 @@ fun DelifyFilesApp() {
 
                 is Route.Transfers -> TransfersScreen()
 
-                is Route.Settings -> SettingsScreen(snackbar = snackbar)
+                is Route.Settings -> SettingsScreen(
+                    snackbar = snackbar,
+                    onOpenAccount = { backStack.add(Route.Account) },
+                )
+
+                is Route.Account -> AccountScreen(
+                    onBack = { backStack.removeAt(backStack.lastIndex) },
+                )
             }
         }
     }

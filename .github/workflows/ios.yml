@@ -1,0 +1,26 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Build and test
+        working-directory: ios
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          echo "Simulator: $DEVICE"
+          xcodebuild -project DelifyFiles.xcodeproj -scheme DelifyFiles \
+            -destination "id=$DEVICE" \
+            CODE_SIGNING_ALLOWED=NO build test

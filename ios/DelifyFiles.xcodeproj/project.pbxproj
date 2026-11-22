@@ -1,0 +1,639 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		016B35BCC0E2BE3B58465583 /* S3Client.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FE030444FD8B24A84C75D9B /* S3Client.swift */; };
+		0AB00B05DB017837773A05BE /* FilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AA207B17D32C196ACF2B7C1 /* FilesView.swift */; };
+		0F7EC08E3995119E6F27B3B0 /* Formatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FAF4681459FDFF1EE395DF /* Formatters.swift */; };
+		167DFAC96857B0B671941661 /* DelifyFilesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6028D6C75D32A88CE138002B /* DelifyFilesApp.swift */; };
+		1917EC8526863A3E63F5705C /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8152A9DF82655C8FED0AA6D /* KeychainStore.swift */; };
+		236E099B14D98BA45C719BDB /* SigV4Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30174BE62B3FED6AF71A9C5D /* SigV4Tests.swift */; };
+		4E0AD89AE388B30293A6BD6C /* ProviderPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8321F2F4C9565CBE59508BB6 /* ProviderPresets.swift */; };
+		6073BE2DF99D534D00A6401E /* OAuthSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54D7B3DE4B9B7C1C53E9751C /* OAuthSignIn.swift */; };
+		629B56EBE454ECBC976E7E12 /* RemoteBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9832872208A764CA99F5A370 /* RemoteBrowserView.swift */; };
+		6734C97DF346DC853F6EDC25 /* RemoteBrowserModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 765331D747DC3DDB452A1430 /* RemoteBrowserModel.swift */; };
+		74F6B3F874020AC714C7EE92 /* VaultCryptoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C12A5317DDC7FD06D947FFBD /* VaultCryptoTests.swift */; };
+		7670D56AC79B8920DB320BCE /* EncFileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B152BFDEE39238E05A41F8C5 /* EncFileTests.swift */; };
+		77530BC15B2FC8E7BBF0047D /* AccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73FFD14D005598CE4F26D3B1 /* AccountStore.swift */; };
+		867505D1641FA17967E03826 /* ProviderPresetsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F218CFA18DE526023EEE930 /* ProviderPresetsTests.swift */; };
+		8C1118F276FA25ED4603D545 /* VaultCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02AFECB2BA6E3E76AE05CCB /* VaultCrypto.swift */; };
+		8F845B373F4BE4F46B1FE71E /* StoragesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C818B1D2C6819052F431D7A3 /* StoragesView.swift */; };
+		9A4416286EB679A9F556E0B2 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71023FA5690D4A93D227377 /* Theme.swift */; };
+		9C2025BAAD2F541ED7336064 /* RemoteClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2DF66401D1AC7E5CC774183 /* RemoteClient.swift */; };
+		AF9E2458AA734260FFF5149B /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ECED44B1D0412690B507550 /* Models.swift */; };
+		C2F37DA232F95D8AF7E1414C /* SyncApiClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 110CF0B96E3E61AE76191C61 /* SyncApiClientTests.swift */; };
+		CD246F8F6CD9203991EBBD69 /* SyncApiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E9052F1D455FEA1513EC5EE /* SyncApiClient.swift */; };
+		D04E30559F52D642DFAFD54B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4C751C31E0EB5292B6CC3813 /* Assets.xcassets */; };
+		D0B02670C0F3F60442C56BEE /* ConnectionEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4FBDBD13A47A5F77B0E747E /* ConnectionEditorView.swift */; };
+		D20E4674B6E866F7F3BC519D /* VaultMerger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 948B9553D2FDA6D34E082E61 /* VaultMerger.swift */; };
+		D37D676E825513DAE1B26E5E /* VaultMergerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A82D6CCB19DEB1569E9E6A /* VaultMergerTests.swift */; };
+		D3BA2D9813BFFCF3DD93F892 /* SigV4.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D7E28B4324D63107AB7E4BB /* SigV4.swift */; };
+		DA1334B61AF4D8EEAF1E8A37 /* ConnectionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 979F1006E15D1D2545F1AC34 /* ConnectionStore.swift */; };
+		DD7232AE6AE0F395C90FB982 /* VaultSyncModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 325C7C19B30AE77F1C32D986 /* VaultSyncModel.swift */; };
+		EC9E91CD21BA9A245D6F8EF3 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CE11D635BA9E1E13FD7344 /* AccountView.swift */; };
+		EEBD7031BE2BF471362DACCF /* RemotePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BEE569411633652D4669112 /* RemotePreviewView.swift */; };
+		F3FEE8C8285F1F2B7E9B3B78 /* WebDavClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B22AB23001E22AAD765EB44 /* WebDavClient.swift */; };
+		F427C8F9AC3DCA95EE2BE12F /* EncFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10A3972567BAEECF14E1D4B /* EncFile.swift */; };
+		FB4C65AB247915B7F04274C6 /* VaultSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0BE6C294B84670E15A3EBAD /* VaultSyncEngine.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		BF5113DE727622B3E9593E77 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D75633EC320D5C3575838B8B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1C0C47001D2CE4F7CFDFEE85;
+			remoteInfo = DelifyFiles;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		04CE11D635BA9E1E13FD7344 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
+		0ECED44B1D0412690B507550 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		0FE030444FD8B24A84C75D9B /* S3Client.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S3Client.swift; sourceTree = "<group>"; };
+		110CF0B96E3E61AE76191C61 /* SyncApiClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncApiClientTests.swift; sourceTree = "<group>"; };
+		1AA207B17D32C196ACF2B7C1 /* FilesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesView.swift; sourceTree = "<group>"; };
+		30174BE62B3FED6AF71A9C5D /* SigV4Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SigV4Tests.swift; sourceTree = "<group>"; };
+		325C7C19B30AE77F1C32D986 /* VaultSyncModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultSyncModel.swift; sourceTree = "<group>"; };
+		3B22AB23001E22AAD765EB44 /* WebDavClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebDavClient.swift; sourceTree = "<group>"; };
+		4C751C31E0EB5292B6CC3813 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4E9052F1D455FEA1513EC5EE /* SyncApiClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncApiClient.swift; sourceTree = "<group>"; };
+		4F218CFA18DE526023EEE930 /* ProviderPresetsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderPresetsTests.swift; sourceTree = "<group>"; };
+		51A82D6CCB19DEB1569E9E6A /* VaultMergerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultMergerTests.swift; sourceTree = "<group>"; };
+		54D7B3DE4B9B7C1C53E9751C /* OAuthSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OAuthSignIn.swift; sourceTree = "<group>"; };
+		6028D6C75D32A88CE138002B /* DelifyFilesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DelifyFilesApp.swift; sourceTree = "<group>"; };
+		67D8E36F5894CC2DA1B76E70 /* DelifyFiles.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DelifyFiles.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		73FFD14D005598CE4F26D3B1 /* AccountStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountStore.swift; sourceTree = "<group>"; };
+		765331D747DC3DDB452A1430 /* RemoteBrowserModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteBrowserModel.swift; sourceTree = "<group>"; };
+		7BEE569411633652D4669112 /* RemotePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemotePreviewView.swift; sourceTree = "<group>"; };
+		8321F2F4C9565CBE59508BB6 /* ProviderPresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderPresets.swift; sourceTree = "<group>"; };
+		8D7E28B4324D63107AB7E4BB /* SigV4.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SigV4.swift; sourceTree = "<group>"; };
+		948B9553D2FDA6D34E082E61 /* VaultMerger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultMerger.swift; sourceTree = "<group>"; };
+		979F1006E15D1D2545F1AC34 /* ConnectionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionStore.swift; sourceTree = "<group>"; };
+		9832872208A764CA99F5A370 /* RemoteBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteBrowserView.swift; sourceTree = "<group>"; };
+		A02AFECB2BA6E3E76AE05CCB /* VaultCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultCrypto.swift; sourceTree = "<group>"; };
+		B152BFDEE39238E05A41F8C5 /* EncFileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncFileTests.swift; sourceTree = "<group>"; };
+		C12A5317DDC7FD06D947FFBD /* VaultCryptoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultCryptoTests.swift; sourceTree = "<group>"; };
+		C2DF66401D1AC7E5CC774183 /* RemoteClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteClient.swift; sourceTree = "<group>"; };
+		C71023FA5690D4A93D227377 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		C818B1D2C6819052F431D7A3 /* StoragesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoragesView.swift; sourceTree = "<group>"; };
+		D8152A9DF82655C8FED0AA6D /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		DCA80160C1A1885CA1F59768 /* DelifyFilesTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DelifyFilesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E0BE6C294B84670E15A3EBAD /* VaultSyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultSyncEngine.swift; sourceTree = "<group>"; };
+		E10A3972567BAEECF14E1D4B /* EncFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncFile.swift; sourceTree = "<group>"; };
+		F4FBDBD13A47A5F77B0E747E /* ConnectionEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionEditorView.swift; sourceTree = "<group>"; };
+		F5FAF4681459FDFF1EE395DF /* Formatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatters.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0DB906B0B88C9EDC50FD690B /* DelifyFilesTests */ = {
+			isa = PBXGroup;
+			children = (
+				B152BFDEE39238E05A41F8C5 /* EncFileTests.swift */,
+				4F218CFA18DE526023EEE930 /* ProviderPresetsTests.swift */,
+				30174BE62B3FED6AF71A9C5D /* SigV4Tests.swift */,
+				110CF0B96E3E61AE76191C61 /* SyncApiClientTests.swift */,
+				C12A5317DDC7FD06D947FFBD /* VaultCryptoTests.swift */,
+				51A82D6CCB19DEB1569E9E6A /* VaultMergerTests.swift */,
+			);
+			path = DelifyFilesTests;
+			sourceTree = "<group>";
+		};
+		473A67A79C07F3A479783621 /* DelifyFiles */ = {
+			isa = PBXGroup;
+			children = (
+				4C751C31E0EB5292B6CC3813 /* Assets.xcassets */,
+				6C2981BAE1EBD23BEE54DE53 /* Accounts */,
+				C19BFA69BCC5CC2149C65AC6 /* App */,
+				AA3882090F5F62CB4DDB704A /* Crypto */,
+				EC02195F8AB1A8DCE8EFB758 /* Data */,
+				696CEE4DE90C09D1E56BCBD3 /* Files */,
+				765A08E01B21EDD094E43A40 /* Models */,
+				EFB7E5083A5922160FFC160A /* Net */,
+				A8584E5AEAE2ED3FCDE764DA /* Remote */,
+				6BD5B7E01750A9B67CACD6DA /* Storages */,
+				AA3F43708CB5AB8FC1C1B176 /* Support */,
+				937F60D6E4584D408EF6A13E /* Sync */,
+				82B2594AC46E977ADEA32268 /* Theme */,
+			);
+			path = DelifyFiles;
+			sourceTree = "<group>";
+		};
+		6133942DB667D1D9D8FBFF67 = {
+			isa = PBXGroup;
+			children = (
+				473A67A79C07F3A479783621 /* DelifyFiles */,
+				0DB906B0B88C9EDC50FD690B /* DelifyFilesTests */,
+				9CC5A5CA1D3073B4A6B586AF /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		696CEE4DE90C09D1E56BCBD3 /* Files */ = {
+			isa = PBXGroup;
+			children = (
+				1AA207B17D32C196ACF2B7C1 /* FilesView.swift */,
+			);
+			path = Files;
+			sourceTree = "<group>";
+		};
+		6BD5B7E01750A9B67CACD6DA /* Storages */ = {
+			isa = PBXGroup;
+			children = (
+				F4FBDBD13A47A5F77B0E747E /* ConnectionEditorView.swift */,
+				C818B1D2C6819052F431D7A3 /* StoragesView.swift */,
+			);
+			path = Storages;
+			sourceTree = "<group>";
+		};
+		6C2981BAE1EBD23BEE54DE53 /* Accounts */ = {
+			isa = PBXGroup;
+			children = (
+				73FFD14D005598CE4F26D3B1 /* AccountStore.swift */,
+				04CE11D635BA9E1E13FD7344 /* AccountView.swift */,
+				D8152A9DF82655C8FED0AA6D /* KeychainStore.swift */,
+				54D7B3DE4B9B7C1C53E9751C /* OAuthSignIn.swift */,
+				325C7C19B30AE77F1C32D986 /* VaultSyncModel.swift */,
+			);
+			path = Accounts;
+			sourceTree = "<group>";
+		};
+		765A08E01B21EDD094E43A40 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				0ECED44B1D0412690B507550 /* Models.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		82B2594AC46E977ADEA32268 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				C71023FA5690D4A93D227377 /* Theme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		937F60D6E4584D408EF6A13E /* Sync */ = {
+			isa = PBXGroup;
+			children = (
+				4E9052F1D455FEA1513EC5EE /* SyncApiClient.swift */,
+				A02AFECB2BA6E3E76AE05CCB /* VaultCrypto.swift */,
+				948B9553D2FDA6D34E082E61 /* VaultMerger.swift */,
+				E0BE6C294B84670E15A3EBAD /* VaultSyncEngine.swift */,
+			);
+			path = Sync;
+			sourceTree = "<group>";
+		};
+		9CC5A5CA1D3073B4A6B586AF /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				67D8E36F5894CC2DA1B76E70 /* DelifyFiles.app */,
+				DCA80160C1A1885CA1F59768 /* DelifyFilesTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A8584E5AEAE2ED3FCDE764DA /* Remote */ = {
+			isa = PBXGroup;
+			children = (
+				765331D747DC3DDB452A1430 /* RemoteBrowserModel.swift */,
+				9832872208A764CA99F5A370 /* RemoteBrowserView.swift */,
+				7BEE569411633652D4669112 /* RemotePreviewView.swift */,
+			);
+			path = Remote;
+			sourceTree = "<group>";
+		};
+		AA3882090F5F62CB4DDB704A /* Crypto */ = {
+			isa = PBXGroup;
+			children = (
+				E10A3972567BAEECF14E1D4B /* EncFile.swift */,
+			);
+			path = Crypto;
+			sourceTree = "<group>";
+		};
+		AA3F43708CB5AB8FC1C1B176 /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				F5FAF4681459FDFF1EE395DF /* Formatters.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		C19BFA69BCC5CC2149C65AC6 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				6028D6C75D32A88CE138002B /* DelifyFilesApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		EC02195F8AB1A8DCE8EFB758 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				979F1006E15D1D2545F1AC34 /* ConnectionStore.swift */,
+				8321F2F4C9565CBE59508BB6 /* ProviderPresets.swift */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		EFB7E5083A5922160FFC160A /* Net */ = {
+			isa = PBXGroup;
+			children = (
+				C2DF66401D1AC7E5CC774183 /* RemoteClient.swift */,
+				0FE030444FD8B24A84C75D9B /* S3Client.swift */,
+				8D7E28B4324D63107AB7E4BB /* SigV4.swift */,
+				3B22AB23001E22AAD765EB44 /* WebDavClient.swift */,
+			);
+			path = Net;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1C0C47001D2CE4F7CFDFEE85 /* DelifyFiles */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 365C41AA4E9A7B0665342C32 /* Build configuration list for PBXNativeTarget "DelifyFiles" */;
+			buildPhases = (
+				A99AD02B9DE2736773317369 /* Sources */,
+				F868647982FDD4C9FAABDB95 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DelifyFiles;
+			packageProductDependencies = (
+			);
+			productName = DelifyFiles;
+			productReference = 67D8E36F5894CC2DA1B76E70 /* DelifyFiles.app */;
+			productType = "com.apple.product-type.application";
+		};
+		5FC1DB6082C440E7E6AA31ED /* DelifyFilesTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1EB963B3C10DC7EADFF69D66 /* Build configuration list for PBXNativeTarget "DelifyFilesTests" */;
+			buildPhases = (
+				FB57304D113792A27DF24FF4 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1B3EC0E3B66846EEC65CEAE6 /* PBXTargetDependency */,
+			);
+			name = DelifyFilesTests;
+			packageProductDependencies = (
+			);
+			productName = DelifyFilesTests;
+			productReference = DCA80160C1A1885CA1F59768 /* DelifyFilesTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D75633EC320D5C3575838B8B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					1C0C47001D2CE4F7CFDFEE85 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 42310DEF13C83A2370EA399B /* Build configuration list for PBXProject "DelifyFiles" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 6133942DB667D1D9D8FBFF67;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 9CC5A5CA1D3073B4A6B586AF /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1C0C47001D2CE4F7CFDFEE85 /* DelifyFiles */,
+				5FC1DB6082C440E7E6AA31ED /* DelifyFilesTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F868647982FDD4C9FAABDB95 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D04E30559F52D642DFAFD54B /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A99AD02B9DE2736773317369 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				77530BC15B2FC8E7BBF0047D /* AccountStore.swift in Sources */,
+				EC9E91CD21BA9A245D6F8EF3 /* AccountView.swift in Sources */,
+				D0B02670C0F3F60442C56BEE /* ConnectionEditorView.swift in Sources */,
+				DA1334B61AF4D8EEAF1E8A37 /* ConnectionStore.swift in Sources */,
+				167DFAC96857B0B671941661 /* DelifyFilesApp.swift in Sources */,
+				F427C8F9AC3DCA95EE2BE12F /* EncFile.swift in Sources */,
+				0AB00B05DB017837773A05BE /* FilesView.swift in Sources */,
+				0F7EC08E3995119E6F27B3B0 /* Formatters.swift in Sources */,
+				1917EC8526863A3E63F5705C /* KeychainStore.swift in Sources */,
+				AF9E2458AA734260FFF5149B /* Models.swift in Sources */,
+				6073BE2DF99D534D00A6401E /* OAuthSignIn.swift in Sources */,
+				4E0AD89AE388B30293A6BD6C /* ProviderPresets.swift in Sources */,
+				6734C97DF346DC853F6EDC25 /* RemoteBrowserModel.swift in Sources */,
+				629B56EBE454ECBC976E7E12 /* RemoteBrowserView.swift in Sources */,
+				9C2025BAAD2F541ED7336064 /* RemoteClient.swift in Sources */,
+				EEBD7031BE2BF471362DACCF /* RemotePreviewView.swift in Sources */,
+				016B35BCC0E2BE3B58465583 /* S3Client.swift in Sources */,
+				D3BA2D9813BFFCF3DD93F892 /* SigV4.swift in Sources */,
+				8F845B373F4BE4F46B1FE71E /* StoragesView.swift in Sources */,
+				CD246F8F6CD9203991EBBD69 /* SyncApiClient.swift in Sources */,
+				9A4416286EB679A9F556E0B2 /* Theme.swift in Sources */,
+				8C1118F276FA25ED4603D545 /* VaultCrypto.swift in Sources */,
+				D20E4674B6E866F7F3BC519D /* VaultMerger.swift in Sources */,
+				FB4C65AB247915B7F04274C6 /* VaultSyncEngine.swift in Sources */,
+				DD7232AE6AE0F395C90FB982 /* VaultSyncModel.swift in Sources */,
+				F3FEE8C8285F1F2B7E9B3B78 /* WebDavClient.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FB57304D113792A27DF24FF4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7670D56AC79B8920DB320BCE /* EncFileTests.swift in Sources */,
+				867505D1641FA17967E03826 /* ProviderPresetsTests.swift in Sources */,
+				236E099B14D98BA45C719BDB /* SigV4Tests.swift in Sources */,
+				C2F37DA232F95D8AF7E1414C /* SyncApiClientTests.swift in Sources */,
+				74F6B3F874020AC714C7EE92 /* VaultCryptoTests.swift in Sources */,
+				D37D676E825513DAE1B26E5E /* VaultMergerTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1B3EC0E3B66846EEC65CEAE6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1C0C47001D2CE4F7CFDFEE85 /* DelifyFiles */;
+			targetProxy = BF5113DE727622B3E9593E77 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		4F5589D2F4EEE922053BC4B9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_LANGUAGE = vi;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		549941AD6B63145093C1AE58 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DelifyFiles/Info.plist;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = vn.delify.files;
+				PRODUCT_NAME = DelifyFiles;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6ABC011D25C19AF9DEB7F184 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DelifyFiles/Info.plist;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = vn.delify.files;
+				PRODUCT_NAME = DelifyFiles;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8436521DA332C52DDE60E04B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = vn.delify.files.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DelifyFiles.app/DelifyFiles";
+			};
+			name = Debug;
+		};
+		9A03F338C568F21678088A5F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = vn.delify.files.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DelifyFiles.app/DelifyFiles";
+			};
+			name = Release;
+		};
+		C7EF03C975BFFC30FF8BF069 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_LANGUAGE = vi;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1EB963B3C10DC7EADFF69D66 /* Build configuration list for PBXNativeTarget "DelifyFilesTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8436521DA332C52DDE60E04B /* Debug */,
+				9A03F338C568F21678088A5F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		365C41AA4E9A7B0665342C32 /* Build configuration list for PBXNativeTarget "DelifyFiles" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6ABC011D25C19AF9DEB7F184 /* Debug */,
+				549941AD6B63145093C1AE58 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		42310DEF13C83A2370EA399B /* Build configuration list for PBXProject "DelifyFiles" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4F5589D2F4EEE922053BC4B9 /* Debug */,
+				C7EF03C975BFFC30FF8BF069 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D75633EC320D5C3575838B8B /* Project object */;
+}

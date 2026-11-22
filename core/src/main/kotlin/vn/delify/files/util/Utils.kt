@@ -1,6 +1,5 @@
 package vn.delify.files.util
 
-import android.webkit.MimeTypeMap
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -34,10 +33,28 @@ fun formatDuration(ms: Long): String {
     else String.format(Locale.US, "%d:%02d", m, s)
 }
 
+private val mimeTypes = mapOf(
+    "jpg" to "image/jpeg", "jpeg" to "image/jpeg", "png" to "image/png",
+    "gif" to "image/gif", "webp" to "image/webp", "bmp" to "image/bmp",
+    "heic" to "image/heic", "heif" to "image/heif", "avif" to "image/avif",
+    "svg" to "image/svg+xml",
+    "mp4" to "video/mp4", "m4v" to "video/x-m4v", "mov" to "video/quicktime",
+    "mkv" to "video/x-matroska", "webm" to "video/webm", "avi" to "video/x-msvideo",
+    "3gp" to "video/3gpp", "ts" to "video/mp2t", "m2ts" to "video/mp2t",
+    "mp3" to "audio/mpeg", "m4a" to "audio/mp4", "aac" to "audio/aac",
+    "flac" to "audio/flac", "ogg" to "audio/ogg", "opus" to "audio/opus",
+    "wav" to "audio/wav",
+    "pdf" to "application/pdf", "zip" to "application/zip",
+    "txt" to "text/plain", "md" to "text/markdown", "csv" to "text/csv",
+    "json" to "application/json", "xml" to "application/xml",
+    "html" to "text/html", "css" to "text/css", "js" to "text/javascript",
+    "apk" to "application/vnd.android.package-archive",
+)
+
 fun mimeTypeFor(name: String): String {
     val ext = name.substringAfterLast('.', "").lowercase(Locale.US)
     if (ext.isEmpty()) return "application/octet-stream"
-    return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
+    return mimeTypes[ext] ?: "application/octet-stream"
 }
 
 private val imageExt = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif", "avif")
