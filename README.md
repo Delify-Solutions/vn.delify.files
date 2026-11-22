@@ -39,7 +39,10 @@ TELEGRAM_API_HASH=...
 ./gradlew :desktop:run
 # Desktop: macOS .dmg / Windows .msi
 ./gradlew :desktop:packageDmg     # macOS
-gradlew.bat :desktop:packageMsi   # Windows
+gradlew.bat :desktop:packageMsi   # Windows (on Windows)
+
+# Desktop: portable JAR (attached to releases with Windows Skiko natives)
+./gradlew :desktop:packageUberJarForCurrentOS
 ```
 
 iOS build instructions live in [`ios/README.md`](ios/README.md).
