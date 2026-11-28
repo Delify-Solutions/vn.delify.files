@@ -62,6 +62,7 @@ import kotlinx.coroutines.launch
 import vn.delify.files.desktop.account.AccountUiState
 import vn.delify.files.desktop.account.VaultStatus
 import vn.delify.files.sync.ProviderInfo
+import vn.delify.files.sync.SyncApiClient
 import vn.delify.files.util.formatBytes
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -218,7 +219,7 @@ private fun ServerSettings(
     LaunchedEffect(state.baseUrl) { url = state.baseUrl }
     SectionCard(
         title = "Máy chủ đồng bộ",
-        subtitle = "DeFiles Sync API. Mặc định http://127.0.0.1:8787 khi chạy cục bộ.",
+        subtitle = "DeFiles Sync API. Mặc định ${SyncApiClient.DEFAULT_BASE_URL}. Chỉ đổi khi chạy máy chủ riêng.",
         trailing = {
             TextButton(onClick = onRefreshProviders, enabled = !state.busy) {
                 Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))

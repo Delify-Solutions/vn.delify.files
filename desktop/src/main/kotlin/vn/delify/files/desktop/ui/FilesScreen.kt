@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -32,6 +33,7 @@ import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderZip
@@ -78,9 +80,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import vn.delify.files.crypto.KeyVault
-import vn.delify.files.data.Connection
 import vn.delify.files.desktop.FileChooser
 import vn.delify.files.desktop.ImageLoader
+import vn.delify.files.desktop.Library
 import vn.delify.files.desktop.LocalFileOps
 import vn.delify.files.desktop.RemoteSupport
 import vn.delify.files.desktop.StoredConnection
@@ -112,6 +114,10 @@ private sealed interface FilesDialog {
     data class Delete(val file: File) : FilesDialog
 }
 
+/**
+ * The user's own library: folders created here, files imported into it. Nothing outside
+ * [Library.root] is ever listed, so browsing never exposes the machine's file tree.
+ */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun FilesScreen(
@@ -119,8 +125,10 @@ fun FilesScreen(
     selectedStorageId: String?,
     onSelectStorage: (String?) -> Unit,
 ) {
-    val home = remember { File(System.getProperty("user.home")) }
-    var currentDir by remember { mutableStateOf(home) }
+    val root = remember {
+        runCatching { Library.root() }.getOrElse { File(System.getProperty("user.home"), "DeFiles") }
+    }
+    var currentDir by remember { mutableStateOf(root) }
     var entries by remember { mutableStateOf<List<File>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var listingError by remember { mutableStateOf<String?>(null) }
@@ -163,6 +171,11 @@ fun FilesScreen(
         refreshKey++
     }
 
+    fun navigate(dir: File) {
+        currentDir = if (Library.contains(root, dir)) dir else root
+        selected = null
+    }
+
     fun previewFile(file: File) {
         scope.launch {
             val bitmap = withContext(Dispatchers.IO) { ImageLoader.fromFile(file) }
@@ -176,10 +189,7 @@ fun FilesScreen(
 
     fun openEntry(file: File) {
         when {
-            file.isDirectory -> {
-                currentDir = file
-                selected = null
-            }
+            file.isDirectory -> navigate(file)
             isImageName(file.name) -> previewFile(file)
             else -> scope.launch(Dispatchers.IO) {
                 runCatching { RemoteSupport.openWithOs(file) }
@@ -188,12 +198,41 @@ fun FilesScreen(
         }
     }
 
+    fun importFile() {
+        val source = FileChooser.pickFile("Chọn tệp để nhập vào thư viện", null) ?: return
+        scope.launch {
+            busy = true
+            val result = withContext(Dispatchers.IO) {
+                runCatching { Library.copyInto(source, currentDir) }
+            }
+            busy = false
+            result.onSuccess { copied ->
+                selected = copied
+                TransferCenter.notify("Đã nhập ${copied.name} vào thư viện")
+                refresh()
+            }.onFailure { TransferCenter.notifyError("Nhập tệp thất bại: ${humanizeError(it)}") }
+        }
+    }
+
+    fun exportFile(file: File) {
+        scope.launch {
+            busy = true
+            val result = withContext(Dispatchers.IO) {
+                runCatching { Library.copyInto(file, Library.exportDir()) }
+            }
+            busy = false
+            result.onSuccess { copied ->
+                TransferCenter.notify("Đã xuất ${copied.name} ra ${copied.parentFile?.absolutePath}")
+            }.onFailure { TransferCenter.notifyError("Xuất tệp thất bại: ${humanizeError(it)}") }
+        }
+    }
+
     fun chooseAndUpload(stored: StoredConnection, passphrase: String?) {
-        val file = FileChooser.pickFile("Chọn tệp để tải lên ${stored.connection.name}", currentDir) ?: return
+        val file = selected?.takeIf { it.isFile } ?: return
         val connection = stored.connection
         scope.launch {
             busy = true
-            val id = TransferCenter.begin("Đang tải lên ${file.name}")
+            val id = TransferCenter.begin("Đang sao lưu ${file.name}")
             val error = withContext(Dispatchers.IO) {
                 runCatching {
                     val client = RemoteSupport.client(connection)
@@ -208,12 +247,12 @@ fun FilesScreen(
             }
             busy = false
             if (error == null) {
-                TransferCenter.success(id, "Đã tải lên ${connection.name}: ${file.name}")
+                TransferCenter.success(id, "Đã sao lưu lên ${connection.name}: ${file.name}")
             } else {
                 if (connection.encryptUploads && error.message?.contains("Sai mã khoá") == true) {
                     KeyVault.clear(connection.id)
                 }
-                TransferCenter.error(id, "Tải lên thất bại: ${humanizeError(error)}")
+                TransferCenter.error(id, "Sao lưu thất bại: ${humanizeError(error)}")
             }
         }
     }
@@ -239,9 +278,7 @@ fun FilesScreen(
             val id = TransferCenter.begin("Đang nén ${file.name}")
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    LocalFileOps.zip(file) { name ->
-                        TransferCenter.note(id, "Đang nén: $name")
-                    }
+                    LocalFileOps.zip(file) { name -> TransferCenter.note(id, "Đang nén: $name") }
                 }
             }
             busy = false
@@ -259,192 +296,216 @@ fun FilesScreen(
             val id = TransferCenter.begin("Đang giải nén ${file.name}")
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    LocalFileOps.unzip(file) { name ->
-                        TransferCenter.note(id, "Đang giải nén: $name")
-                    }
+                    LocalFileOps.unzip(file) { name -> TransferCenter.note(id, "Đang giải nén: $name") }
                 }
             }
             busy = false
             result.onSuccess { dest ->
                 TransferCenter.success(id, "Đã giải nén vào ${dest.name}")
-                currentDir = dest
-                selected = null
+                navigate(dest)
             }.onFailure { TransferCenter.error(id, "Giải nén thất bại: ${humanizeError(it)}") }
         }
     }
 
+    val file = selected
+    val folders = entries.count { it.isDirectory }
+    val files = entries.size - folders
+
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Tệp của tôi", style = MaterialTheme.typography.titleLarge)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 22.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Tệp của tôi", style = MaterialTheme.typography.headlineSmall)
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "Thư viện riêng của DeFiles — tạo thư mục, nhập tệp và sao lưu lên kho.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (loading || busy) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(12.dp))
+            }
+            IconButton(onClick = { refresh() }) {
+                Icon(Icons.Outlined.Refresh, contentDescription = "Làm mới")
+            }
+        }
+
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp),
+        ) {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = {
+                            val parent = currentDir.parentFile
+                            if (parent != null) navigate(parent) else navigate(root)
+                        },
+                        enabled = currentDir.absolutePath != root.absolutePath,
+                    ) {
+                        Icon(Icons.Outlined.ArrowUpward, contentDescription = "Lên thư mục cha")
+                    }
+                    Breadcrumbs(
+                        root = root,
+                        currentDir = currentDir,
+                        modifier = Modifier.weight(1f),
+                        onNavigate = { navigate(it) },
+                    )
                     Text(
-                        "Duyệt ổ đĩa, nén, giải nén và tải tệp lên kho lưu trữ.",
-                        style = MaterialTheme.typography.bodySmall,
+                        "$folders thư mục · $files tệp",
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (loading) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(10.dp))
-                }
-                IconButton(onClick = { refresh() }) {
-                    Icon(Icons.Outlined.Refresh, contentDescription = "Làm mới")
-                }
-            }
-            Spacer(Modifier.height(14.dp))
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(Modifier.padding(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(
-                            onClick = {
-                                currentDir.parentFile?.let {
-                                    currentDir = it
-                                    selected = null
-                                }
-                            },
-                            enabled = currentDir.parentFile != null,
-                        ) {
-                            Icon(Icons.Outlined.ArrowUpward, contentDescription = "Lên thư mục cha")
-                        }
-                        Breadcrumbs(
-                            currentDir = currentDir,
-                            home = home,
-                            modifier = Modifier.weight(1f),
-                            onNavigate = {
-                                currentDir = it
-                                selected = null
-                            },
-                        )
+                Spacer(Modifier.height(10.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                Spacer(Modifier.height(10.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Button(onClick = { dialog = FilesDialog.NewFolder }) {
+                        Icon(Icons.Outlined.CreateNewFolder, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Thư mục mới")
                     }
-                    Spacer(Modifier.height(6.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    OutlinedButton(onClick = { importFile() }, enabled = !busy) {
+                        Icon(Icons.Outlined.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Nhập tệp")
+                    }
+                    OutlinedButton(onClick = { file?.let { exportFile(it) } }, enabled = file?.isFile == true && !busy) {
+                        Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Xuất ra máy")
+                    }
+                    OutlinedButton(onClick = { file?.let { openEntry(it) } }, enabled = file != null) {
+                        Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Mở")
+                    }
+                    OutlinedButton(
+                        onClick = { file?.let { previewFile(it) } },
+                        enabled = file != null && isImageName(file.name),
                     ) {
-                        Button(onClick = { dialog = FilesDialog.NewFolder }) {
-                            Icon(Icons.Outlined.CreateNewFolder, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Thư mục mới")
-                        }
-
-                        Box {
-                            OutlinedButton(
-                                onClick = { storageMenuOpen = true },
-                                enabled = uploadTargets.isNotEmpty(),
-                            ) {
-                                Icon(Icons.Outlined.Cloud, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    selectedStorage?.connection?.name ?: "Chọn kho lưu trữ",
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.width(150.dp),
-                                )
-                                Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp))
-                            }
-                            DropdownMenu(expanded = storageMenuOpen, onDismissRequest = { storageMenuOpen = false }) {
-                                uploadTargets.forEach { stored ->
-                                    DropdownMenuItem(
-                                        text = {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                ProviderTile(
-                                                    presetId = stored.presetId,
-                                                    fallbackText = stored.connection.name.take(2).uppercase(),
-                                                    colorArgb = presetColor(stored.presetId),
-                                                    modifier = Modifier.size(24.dp),
-                                                    corner = 6.dp,
-                                                )
-                                                Spacer(Modifier.width(8.dp))
-                                                Text(stored.connection.name)
-                                            }
-                                        },
-                                        onClick = {
-                                            onSelectStorage(stored.connection.id)
-                                            storageMenuOpen = false
-                                        },
-                                    )
-                                }
-                            }
-                        }
-
+                        Icon(Icons.Outlined.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Xem ảnh")
+                    }
+                    OutlinedButton(onClick = { file?.let { dialog = FilesDialog.Rename(it) } }, enabled = file != null) {
+                        Icon(Icons.Outlined.DriveFileRenameOutline, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Đổi tên")
+                    }
+                    OutlinedButton(onClick = { file?.let { doZip(it) } }, enabled = file != null && !busy) {
+                        Icon(Icons.Outlined.FolderZip, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Nén")
+                    }
+                    OutlinedButton(
+                        onClick = { file?.let { doUnzip(it) } },
+                        enabled = file != null && file.extension.equals("zip", ignoreCase = true) && !busy,
+                    ) {
+                        Icon(Icons.Outlined.FolderZip, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Giải nén")
+                    }
+                    OutlinedButton(onClick = { file?.let { dialog = FilesDialog.Delete(it) } }, enabled = file != null) {
+                        Icon(
+                            Icons.Outlined.Delete,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("Xoá", color = MaterialTheme.colorScheme.error)
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Sao lưu lên kho",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Box {
                         OutlinedButton(
-                            onClick = { selectedStorage?.let { startUpload(it) } },
-                            enabled = selectedStorage != null && !busy,
+                            onClick = { storageMenuOpen = true },
+                            enabled = uploadTargets.isNotEmpty(),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         ) {
-                            Icon(Icons.Outlined.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Outlined.Cloud, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Tải lên")
-                        }
-                        if (uploadTargets.isEmpty()) {
                             Text(
-                                if (connections.isEmpty()) {
-                                    "Chưa có kho lưu trữ — thêm trong mục Kho lưu trữ."
-                                } else {
-                                    "Chưa có kho lưu trữ hỗ trợ desktop — Telegram chưa khả dụng."
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                selectedStorage?.connection?.name ?: "Chọn kho lưu trữ",
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.width(150.dp),
                             )
+                            Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(16.dp))
                         }
-
-                        val file = selected
-                        OutlinedButton(onClick = { file?.let { openEntry(it) } }, enabled = file != null) {
-                            Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Mở")
+                        DropdownMenu(expanded = storageMenuOpen, onDismissRequest = { storageMenuOpen = false }) {
+                            uploadTargets.forEach { stored ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            ProviderTile(
+                                                presetId = stored.presetId,
+                                                fallbackText = stored.connection.name.take(2).uppercase(),
+                                                colorArgb = presetColor(stored.presetId),
+                                                modifier = Modifier.size(24.dp),
+                                                corner = 6.dp,
+                                            )
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(stored.connection.name)
+                                        }
+                                    },
+                                    onClick = {
+                                        onSelectStorage(stored.connection.id)
+                                        storageMenuOpen = false
+                                    },
+                                )
+                            }
                         }
-                        OutlinedButton(
-                            onClick = { file?.let { previewFile(it) } },
-                            enabled = file != null && isImageName(file.name),
-                        ) {
-                            Icon(Icons.Outlined.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Xem ảnh")
-                        }
-                        OutlinedButton(onClick = { file?.let { dialog = FilesDialog.Rename(it) } }, enabled = file != null) {
-                            Icon(Icons.Outlined.DriveFileRenameOutline, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Đổi tên")
-                        }
-                        OutlinedButton(onClick = { file?.let { doZip(it) } }, enabled = file != null && !busy) {
-                            Icon(Icons.Outlined.FolderZip, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Nén")
-                        }
-                        OutlinedButton(
-                            onClick = { file?.let { doUnzip(it) } },
-                            enabled = file != null && file.extension.equals("zip", ignoreCase = true) && !busy,
-                        ) {
-                            Icon(Icons.Outlined.FolderZip, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Giải nén")
-                        }
-                        OutlinedButton(onClick = { file?.let { dialog = FilesDialog.Delete(it) } }, enabled = file != null) {
-                            Icon(
-                                Icons.Outlined.Delete,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                                tint = MaterialTheme.colorScheme.error,
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text("Xoá", color = MaterialTheme.colorScheme.error)
-                        }
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    TextButton(
+                        onClick = { selectedStorage?.let { startUpload(it) } },
+                        enabled = selectedStorage != null && file?.isFile == true && !busy,
+                    ) {
+                        Text(if (file?.isFile == true) "Sao lưu ${file.name}" else "Chọn một tệp để sao lưu")
+                    }
+                    if (uploadTargets.isEmpty()) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            if (connections.isEmpty()) {
+                                "Chưa có kho — thêm trong mục Kho lưu trữ."
+                            } else {
+                                "Chưa có kho hỗ trợ desktop (Telegram chưa khả dụng)."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
         }
 
+        Spacer(Modifier.height(16.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 24.dp, end = 36.dp, top = 8.dp, bottom = 6.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 28.dp, end = 36.dp, top = 10.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Spacer(Modifier.width(36.dp))
@@ -473,39 +534,40 @@ fun FilesScreen(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 listingError != null -> EmptyState(
-                    title = "Không đọc được thư mục",
+                    title = "Không đọc được thư viện",
                     subtitle = listingError ?: "",
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
                 )
                 !loading && entries.isEmpty() -> EmptyState(
-                    title = "Thư mục trống",
-                    subtitle = "Tạo thư mục mới hoặc tải tệp lên kho lưu trữ.",
+                    title = if (currentDir == root) "Thư viện đang trống" else "Thư mục trống",
+                    subtitle = "Tạo thư mục mới hoặc nhập tệp từ máy vào thư viện.",
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
-                )
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(onClick = { dialog = FilesDialog.NewFolder }) { Text("Thư mục mới") }
+                        OutlinedButton(onClick = { importFile() }) { Text("Nhập tệp") }
+                    }
+                }
                 else -> LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().padding(end = 10.dp),
                 ) {
-                    items(entries, key = { it.absolutePath }) { file ->
-                        LocalFileRow(
-                            file = file,
-                            selected = selected?.absolutePath == file.absolutePath,
-                            onClick = { selected = file },
-                            onDoubleClick = { openEntry(file) },
+                    items(entries, key = { it.absolutePath }) { entry ->
+                        LibraryRow(
+                            file = entry,
+                            selected = selected?.absolutePath == entry.absolutePath,
+                            onClick = { selected = entry },
+                            onDoubleClick = { openEntry(entry) },
                         )
                     }
                     item {
-                        Spacer(Modifier.height(6.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(start = 24.dp, bottom = 14.dp),
-                        ) {
-                            val folders = entries.count { it.isDirectory }
-                            Text(
-                                "${entries.size} mục · $folders thư mục · ${entries.count { it.isFile }} tệp",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "Thư viện: ${currentDir.absolutePath}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 28.dp, bottom = 16.dp),
+                        )
                     }
                 }
             }
@@ -522,25 +584,26 @@ fun FilesScreen(
             label = "Tên thư mục",
             confirmLabel = "Tạo",
             validate = { value ->
+                val clean = value.trim()
                 when {
-                    value.isBlank() -> "Tên không được để trống"
-                    value.contains('/') || value.contains('\\') -> "Tên không được chứa dấu / hoặc \\"
-                    File(currentDir, value.trim()).exists() -> "Đã tồn tại mục cùng tên"
+                    clean.isBlank() -> "Tên không được để trống"
+                    clean.contains('/') || clean.contains('\\') -> "Tên không được chứa dấu / hoặc \\"
+                    File(currentDir, clean).exists() -> "Đã tồn tại mục cùng tên"
                     else -> null
                 }
             },
             onConfirm = { name ->
                 val dir = File(currentDir, safeName(name))
                 scope.launch {
-                    val error = withContext(Dispatchers.IO) {
-                        runCatching { dir.mkdirs() }.exceptionOrNull()
-                    }
+                    val error = withContext(Dispatchers.IO) { runCatching { dir.mkdirs() }.exceptionOrNull() }
                     dialog = null
                     if (error == null && dir.isDirectory) {
                         TransferCenter.notify("Đã tạo thư mục ${dir.name}")
                         refresh()
                     } else {
-                        TransferCenter.notifyError("Không tạo được thư mục: ${error?.let { humanizeError(it) } ?: "lỗi không xác định"}")
+                        TransferCenter.notifyError(
+                            "Không tạo được thư mục: ${error?.let { humanizeError(it) } ?: "lỗi không xác định"}",
+                        )
                     }
                 }
             },
@@ -637,7 +700,7 @@ fun FilesScreen(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LocalFileRow(
+private fun LibraryRow(
     file: File,
     selected: Boolean,
     onClick: () -> Unit,
@@ -651,19 +714,19 @@ private fun LocalFileRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp)
-            .height(46.dp)
-            .clip(RoundedCornerShape(9.dp))
+            .padding(horizontal = 18.dp, vertical = 1.dp)
+            .height(50.dp)
+            .clip(RoundedCornerShape(10.dp))
             .background(background)
             .combinedClickable(onClick = onClick, onDoubleClick = onDoubleClick)
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FileLeadingIcon(file)
-        Spacer(Modifier.width(10.dp))
+        LeadIcon(file)
+        Spacer(Modifier.width(12.dp))
         Text(
             file.name,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             fontWeight = if (file.isDirectory) FontWeight.Medium else FontWeight.Normal,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -696,18 +759,13 @@ private fun iconFor(file: File): Pair<ImageVector, Color> = when {
     else -> Icons.Outlined.InsertDriveFile to Color(0xFF9AA7BA)
 }
 
-/**
- * Shows a small decoded thumbnail for image files (bounded to keep browsing fast) and a
- * category icon otherwise.
- */
+/** Small decoded thumbnail for images, category icon otherwise. */
 @Composable
-private fun FileLeadingIcon(file: File) {
+private fun LeadIcon(file: File) {
     val isImage = file.isFile && isImageName(file.name) && file.length() in 1..(8L * 1024 * 1024)
     var thumbnail by remember(file.absolutePath) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(file.absolutePath, isImage) {
-        if (isImage) {
-            thumbnail = withContext(Dispatchers.IO) { ImageLoader.fromFile(file) }
-        }
+        if (isImage) thumbnail = withContext(Dispatchers.IO) { ImageLoader.fromFile(file) }
     }
     val bitmap = thumbnail
     if (bitmap != null) {
@@ -715,7 +773,7 @@ private fun FileLeadingIcon(file: File) {
             bitmap = bitmap,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(26.dp).clip(RoundedCornerShape(5.dp)),
+            modifier = Modifier.size(28.dp).clip(RoundedCornerShape(6.dp)),
         )
     } else {
         val icon = iconFor(file)
@@ -723,20 +781,23 @@ private fun FileLeadingIcon(file: File) {
             imageVector = icon.first,
             contentDescription = null,
             tint = icon.second,
-            modifier = Modifier.size(26.dp),
+            modifier = Modifier.size(28.dp),
         )
     }
 }
 
+/** Path inside the library: the root reads as "Thư viện", never as a disk location. */
 @Composable
 private fun Breadcrumbs(
+    root: File,
     currentDir: File,
-    home: File,
     modifier: Modifier = Modifier,
     onNavigate: (File) -> Unit,
 ) {
-    val parts = remember(currentDir) {
-        generateSequence(currentDir) { it.parentFile }.toList().asReversed()
+    val parts = remember(root, currentDir) {
+        val chain = generateSequence(currentDir) { it.parentFile }.toList().asReversed()
+        val start = chain.indexOfFirst { it.absolutePath == root.absolutePath }
+        if (start >= 0) chain.drop(start) else chain.takeLast(1)
     }
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
@@ -753,17 +814,11 @@ private fun Breadcrumbs(
             }
             TextButton(
                 onClick = { onNavigate(part) },
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
             ) {
-                val label = when {
-                    part.absolutePath == home.absolutePath -> "~"
-                    part.name.isBlank() -> part.absolutePath
-                    else -> part.name
-                }
                 Text(
-                    label,
+                    if (part.absolutePath == root.absolutePath) "Thư viện" else part.name,
                     style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
                 )
             }
         }

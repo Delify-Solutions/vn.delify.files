@@ -135,6 +135,12 @@
           </a>
         </li>
         <li class="menu-item">
+          <a href="#login-methods" class="menu-link" data-route="login-methods">
+            <i class="menu-icon icon-base ti tabler-key"></i>
+            <div>Đăng nhập <span class="badge bg-label-info ms-2" id="oauth-count">0</span></div>
+          </a>
+        </li>
+        <li class="menu-item">
           <a href="#transactions" class="menu-link" data-route="transactions">
             <i class="menu-icon icon-base ti tabler-receipt"></i>
             <div>Giao dịch <span class="badge bg-label-warning ms-2 hidden" id="tx-badge">0</span></div>
@@ -318,6 +324,56 @@
             </div>
           </section>
 
+          <!-- Login methods (OAuth) -->
+          <section data-page="login-methods" class="hidden">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h5 class="mb-0">Phương thức đăng nhập</h5>
+              <button class="btn btn-sm btn-outline-primary" id="refresh-oauth">
+                <i class="icon-base ti tabler-refresh me-1"></i>Làm mới
+              </button>
+            </div>
+            <p class="text-body-secondary">
+              App chỉ hiện những phương thức đang bật ở đây. Lưu client là bật ngay, không cần deploy lại.
+              Redirect URI cần khai ở nhà cung cấp:
+              <code class="mono" id="oauth-callback"></code>
+            </p>
+            <div class="card mb-4">
+              <div class="table-responsive">
+                <table class="table">
+                  <thead><tr><th>Nhà cung cấp</th><th>Client ID</th><th>Bí mật</th><th>Nguồn</th><th>Bật</th><th></th></tr></thead>
+                  <tbody id="oauth-providers"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h5 class="mb-0">Cấu hình client</h5></div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-3">
+                    <label class="form-label">Nhà cung cấp</label>
+                    <select class="form-select" id="oa-id">
+                      <option value="google">Google</option>
+                      <option value="microsoft">Microsoft / Outlook</option>
+                      <option value="discord">Discord</option>
+                      <option value="telegram">Telegram</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4"><label class="form-label">Client ID</label><input class="form-control mono" id="oa-client-id" placeholder="1234567890-abc.apps.googleusercontent.com"></div>
+                  <div class="col-md-5"><label class="form-label">Client Secret</label><input class="form-control mono" id="oa-secret" type="password" placeholder="dán secret từ console"></div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                  <button class="btn btn-primary" id="save-oauth">Lưu client</button>
+                  <button class="btn btn-outline-danger" id="delete-oauth">Xoá client</button>
+                </div>
+                <div class="alert mt-3 mb-0 hidden" id="oauth-msg"></div>
+                <p class="small text-body-secondary mt-4 mb-0">
+                  Bí mật được mã hoá AES-GCM trong D1 và không bao giờ trả lại qua API.
+                  Biến môi trường (<code>GOOGLE_CLIENT_ID</code>…) vẫn dùng được khi chưa có bản lưu ở đây.
+                </p>
+              </div>
+            </div>
+          </section>
+
           <!-- Transactions -->
           <section data-page="transactions" class="hidden">
             <div class="d-flex justify-content-between align-items-center mb-4">
@@ -479,12 +535,13 @@ const when = (ms) => (ms ? new Date(ms).toLocaleString('vi-VN') : '—');
 
 /* ---------------------------------------------------------------- routing */
 
-const pages = ['dashboard', 'plans', 'codes', 'gateways', 'transactions', 'config', 'accounts', 'mail'];
+const pages = ['dashboard', 'plans', 'codes', 'gateways', 'login-methods', 'transactions', 'config', 'accounts', 'mail'];
 const loaders = {
   dashboard: loadDashboard,
   plans: loadProducts,
   codes: loadProducts,
   gateways: () => Promise.all([loadProviders(), loadPaySettings()]),
+  'login-methods': loadOAuth,
   transactions: loadTransactions,
   config: loadConfig,
   accounts: loadAdmins,
@@ -788,6 +845,92 @@ $('save-provider').addEventListener('click', async () => {
     show($('provider-msg'), 'danger', error.message);
   }
 });
+
+/* --------------------------------------------------------- login methods */
+
+let oauthCache = [];
+
+async function loadOAuth() {
+  const { providers } = await call('/admin/oauth/providers');
+  oauthCache = providers;
+  const enabled = providers.filter((p) => p.isActive && p.secretSet).length;
+  $('oauth-count').textContent = String(enabled);
+  $('oauth-count').className = `badge ms-2 ${enabled ? 'bg-label-success' : 'bg-label-secondary'}`;
+  if (providers[0]) $('oauth-callback').textContent = providers[0].callbackUrl;
+
+  $('oauth-providers').innerHTML = providers.map((p) => `
+    <tr>
+      <td>${p.name}</td>
+      <td class="mono code-cell" title="${p.clientId || ''}">${p.clientId || '—'}</td>
+      <td>${p.secretSet ? '<span class="badge bg-label-success">đã lưu</span>' : '<span class="badge bg-label-secondary">chưa có</span>'}</td>
+      <td>${p.source === 'dashboard'
+        ? '<span class="badge bg-label-primary">dashboard</span>'
+        : p.source === 'environment'
+          ? '<span class="badge bg-label-info">env</span>'
+          : '—'}</td>
+      <td>${p.isActive && p.secretSet
+        ? '<span class="badge bg-label-success">bật</span>'
+        : '<span class="badge bg-label-secondary">tắt</span>'}</td>
+      <td class="text-nowrap">
+        <button class="btn btn-sm btn-outline-secondary me-1" data-edit-oauth="${p.id}">Sửa</button>
+        ${p.source === 'dashboard'
+          ? `<button class="btn btn-sm btn-${p.isActive ? 'outline-warning' : 'outline-success'}" data-toggle-oauth="${p.id}" data-active="${p.isActive ? '0' : '1'}">${p.isActive ? 'Tắt' : 'Bật'}</button>`
+          : ''}
+      </td>
+    </tr>`).join('');
+
+  document.querySelectorAll('[data-edit-oauth]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const provider = oauthCache.find((p) => p.id === button.dataset.editOauth);
+      if (!provider) return;
+      $('oa-id').value = provider.id;
+      $('oa-client-id').value = provider.clientId;
+      $('oa-secret').value = '';
+      $('oa-secret').placeholder = provider.secretSet ? 'để trống để giữ nguyên secret' : 'dán secret từ console';
+    });
+  });
+  document.querySelectorAll('[data-toggle-oauth]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      await call(`/admin/oauth/providers/${button.dataset.toggleOauth}/active`, {
+        method: 'POST',
+        body: JSON.stringify({ active: button.dataset.active === '1' }),
+      });
+      await loadOAuth();
+    });
+  });
+}
+
+$('save-oauth').addEventListener('click', async () => {
+  const id = $('oa-id').value;
+  const clientId = $('oa-client-id').value.trim();
+  const clientSecret = $('oa-secret').value.trim();
+  if (!clientId) return show($('oauth-msg'), 'danger', 'Nhập Client ID.');
+  const existing = oauthCache.find((p) => p.id === id);
+  if (!clientSecret && !existing?.secretSet) return show($('oauth-msg'), 'danger', 'Nhập Client Secret.');
+  try {
+    await call(`/admin/oauth/providers/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ clientId, clientSecret: clientSecret || existing?.clientSecret }),
+    });
+    show($('oauth-msg'), 'success', `Đã lưu ${id}. Nút đăng nhập xuất hiện trong app ngay.`);
+    await loadOAuth();
+  } catch (error) {
+    show($('oauth-msg'), 'danger', error.message);
+  }
+});
+
+$('delete-oauth').addEventListener('click', async () => {
+  const id = $('oa-id').value;
+  try {
+    await call(`/admin/oauth/providers/${id}`, { method: 'DELETE' });
+    show($('oauth-msg'), 'success', `Đã xoá client ${id}.`);
+    await loadOAuth();
+  } catch (error) {
+    show($('oauth-msg'), 'danger', error.message);
+  }
+});
+
+$('refresh-oauth').addEventListener('click', () => loadOAuth().catch((e) => toast('danger', e.message)));
 
 /* ---------------------------------------------------------- transactions */
 

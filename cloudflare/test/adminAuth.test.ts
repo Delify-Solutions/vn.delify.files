@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { api, testEnv } from "./helpers";
-import { jsonObject, objectField, stringField } from "./json";
+import { arrayField, jsonObject, objectField, stringField } from "./json";
 import { ensureBootstrapAdmin } from "../src/routes/adminAuth";
 import { signToken } from "../src/crypto";
 
@@ -175,5 +175,50 @@ describe("admin session guards other admin routes", () => {
     await bootstrap();
     const customer = await signToken("customer-id", testEnv.JWT_SECRET, 3600);
     expect((await api("/admin/stats", { headers: { Authorization: `Bearer ${customer}` } })).status).toBe(401);
+  });
+});
+
+describe("oauth clients configured in the dashboard", () => {
+  it("stores an encrypted secret, exposes the provider, and hides the secret", async () => {
+    const created = await api("/admin/oauth/providers/google", {
+      method: "PUT",
+      headers: { Authorization: "Bearer test-admin-token", "Content-Type": "application/json" },
+      body: JSON.stringify({ clientId: "abc.apps.googleusercontent.com", clientSecret: "super-secret" }),
+    });
+    expect(created.status).toBe(200);
+
+    const publicList = await jsonObject(await api("/auth/providers"));
+    const ids = arrayField(publicList, "providers").map((p) => objectField({ p }, "p")["id"]);
+    expect(ids).toContain("google");
+
+    const adminList = await jsonObject(
+      await api("/admin/oauth/providers", { headers: { Authorization: "Bearer test-admin-token" } }),
+    );
+    const google = arrayField(adminList, "providers").map((p) => objectField({ p }, "p")).find((p) => p["id"] === "google");
+    expect(google?.["source"]).toBe("dashboard");
+    expect(google?.["secretSet"]).toBe(true);
+    expect(JSON.stringify(adminList)).not.toContain("super-secret");
+
+    const stored = await testEnv.DB.prepare("SELECT client_secret FROM oauth_providers WHERE id = 'google'")
+      .first<{ client_secret: string }>();
+    expect(stored?.client_secret ?? "").not.toContain("super-secret");
+  });
+
+  it("disabling removes the provider from the app's list without deleting it", async () => {
+    await api("/admin/oauth/providers/discord", {
+      method: "PUT",
+      headers: { Authorization: "Bearer test-admin-token", "Content-Type": "application/json" },
+      body: JSON.stringify({ clientId: "1", clientSecret: "s" }),
+    });
+    await api("/admin/oauth/providers/discord/active", {
+      method: "POST",
+      headers: { Authorization: "Bearer test-admin-token", "Content-Type": "application/json" },
+      body: JSON.stringify({ active: false }),
+    });
+    const after = await jsonObject(await api("/auth/providers"));
+    const ids = arrayField(after, "providers").map((p) => objectField({ p }, "p")["id"]);
+    expect(ids).not.toContain("discord");
+    const row = await testEnv.DB.prepare("SELECT client_id FROM oauth_providers WHERE id = 'discord'").first();
+    expect(row).toBeTruthy();
   });
 });

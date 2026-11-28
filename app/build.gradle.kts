@@ -29,8 +29,8 @@ android {
         applicationId = "vn.delify.files"
         minSdk = 26
         targetSdk = 34
-        versionCode = 6
-        versionName = "0.4.0"
+        versionCode = 8
+        versionName = "0.6.0"
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }

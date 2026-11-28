@@ -473,7 +473,14 @@ class SyncApiClient(
     )
 
     companion object {
-        const val DEFAULT_BASE_URL = "http://127.0.0.1:8787"
+        /**
+         * The production sync service. Local development overrides it on the account
+         * screen (or with a stored base URL), so a shipped build talks to the real
+         * server without any extra step.
+         */
+        const val DEFAULT_BASE_URL = "https://zipfile.delify.vn"
+        /** Used by the account screen as a hint when running a local server. */
+        const val LOCAL_BASE_URL = "http://127.0.0.1:8787"
         const val DEFAULT_DEVICE_NAME = "DeFiles"
 
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()

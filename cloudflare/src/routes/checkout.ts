@@ -1,7 +1,7 @@
 import { HTTPException } from "hono/http-exception";
 import { nowMs, type Env, type ProductRow } from "../types";
 import { audit, requireAdmin, requireUser, type App } from "../session";
-import { readJson, str } from "../http";
+import { readJson, safeId, str } from "../http";
 import {
   METHOD_LABELS,
   createOrder,
@@ -149,6 +149,99 @@ export function registerCheckoutRoutes(app: App) {
   });
 
   // ------------------------------------------------------------- admin: gateways
+
+  // ------------------------------------------------------- admin: OAuth clients
+
+  /** Lists every provider with whether it is usable, without echoing secrets. */
+  app.get("/admin/oauth/providers", async (c) => {
+    await requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    const rows = await c.env.DB.prepare(
+      "SELECT id, client_id, client_secret, is_active, updated_at FROM oauth_providers",
+    ).all<{ id: string; client_id: string; client_secret: string; is_active: number; updated_at: number }>();
+    const byId = new Map(rows.results.map((r) => [r.id, r]));
+
+    const catalogue = [
+      { id: "google", name: "Google", env: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] },
+      { id: "microsoft", name: "Microsoft / Outlook", env: ["MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET"] },
+      { id: "discord", name: "Discord", env: ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET"] },
+      { id: "telegram", name: "Telegram", env: ["TELEGRAM_CLIENT_ID", "TELEGRAM_CLIENT_SECRET"] },
+    ];
+
+    const providers = [];
+    for (const entry of catalogue) {
+      const row = byId.get(entry.id);
+      let dashboardSecretSet = false;
+      if (row) {
+        try {
+          const secrets = await decryptSecrets(c.env, row.client_secret);
+          dashboardSecretSet = Boolean(secrets.clientSecret);
+        } catch {
+          dashboardSecretSet = false;
+        }
+      }
+      const envSet = entry.env.every((name) => Boolean((c.env as unknown as Record<string, unknown>)[name]));
+      providers.push({
+        id: entry.id,
+        name: entry.name,
+        source: row ? "dashboard" : envSet ? "environment" : "none",
+        clientId: row?.client_id ?? "",
+        secretSet: row ? dashboardSecretSet : envSet,
+        isActive: row ? row.is_active === 1 : envSet,
+        updatedAt: row?.updated_at ?? null,
+        envVars: entry.env,
+        callbackUrl: `${String(c.env.PUBLIC_URL ?? "").replace(/\/$/, "")}/auth/relay/callback`,
+      });
+    }
+    return c.json({ providers });
+  });
+
+  /** Saves (or replaces) one provider's client. Secret is encrypted, never returned. */
+  app.put("/admin/oauth/providers/:id", async (c) => {
+    const actor = await requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    const id = safeId(c.req.param("id"));
+    if (!["google", "microsoft", "discord", "telegram"].includes(id)) {
+      throw new HTTPException(400, { message: "unknown_provider" });
+    }
+    const body = await readJson(c.req.raw);
+    const clientId = str(body, "clientId").trim();
+    const clientSecret = str(body, "clientSecret").trim();
+    if (!clientId || !clientSecret) throw new HTTPException(400, { message: "credentials_required" });
+
+    const encrypted = await encryptSecrets(c.env, { clientSecret });
+    await c.env.DB.prepare(
+      `INSERT INTO oauth_providers (id, client_id, client_secret, is_active, updated_at)
+       VALUES (?, ?, ?, 1, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         client_id = excluded.client_id, client_secret = excluded.client_secret,
+         is_active = 1, updated_at = excluded.updated_at`,
+    )
+      .bind(id, clientId, encrypted, nowMs())
+      .run();
+    await audit(c.env, actor, "oauth.save", id);
+    return c.json({ ok: true, id });
+  });
+
+  /** Enables or disables a provider without deleting the saved client. */
+  app.post("/admin/oauth/providers/:id/active", async (c) => {
+    const actor = await requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    const id = safeId(c.req.param("id"));
+    const body = await readJson(c.req.raw);
+    const active = body["active"] !== false;
+    const result = await c.env.DB.prepare("UPDATE oauth_providers SET is_active = ?, updated_at = ? WHERE id = ?")
+      .bind(active ? 1 : 0, nowMs(), id)
+      .run();
+    if (!result.meta.changed_db) throw new HTTPException(404, { message: "provider_not_saved" });
+    await audit(c.env, actor, "oauth.active", id, String(active));
+    return c.json({ ok: true, active });
+  });
+
+  app.delete("/admin/oauth/providers/:id", async (c) => {
+    const actor = await requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    const id = safeId(c.req.param("id"));
+    await c.env.DB.prepare("DELETE FROM oauth_providers WHERE id = ?").bind(id).run();
+    await audit(c.env, actor, "oauth.delete", id);
+    return c.json({ ok: true });
+  });
 
   /** Payment settings: memo prefix, order TTL, manual orders switch. */
   app.get("/admin/payments/settings", async (c) => {

@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import kotlinx.serialization.json.Json
 import org.json.JSONArray
 import org.json.JSONObject
+import vn.delify.files.sync.SyncApiClient
 import vn.delify.files.sync.SyncUser
 import vn.delify.files.sync.VaultCrypto
 import vn.delify.files.sync.VaultManifest
@@ -247,7 +248,12 @@ class AccountStore(context: Context) {
     }
 
     companion object {
-        const val DEFAULT_BASE_URL = "http://10.0.2.2:8787"
+        /**
+         * Production by default. The emulator URL is only a hint shown on the account
+         * screen, never a silent default that would strand a real device.
+         */
+        const val DEFAULT_BASE_URL = SyncApiClient.DEFAULT_BASE_URL
+        const val EMULATOR_BASE_URL = "http://10.0.2.2:8787"
 
         private const val PREFS_NAME = "account"
         private const val KEY_BASE_URL = "baseUrl"

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { api, registerUser, testEnv } from "./helpers";
 import { randomToken, signToken } from "../src/crypto";
+import { isAllowedAppRedirect } from "../src/routes/relay-providers";
 import { jsonObject, objectField, stringField } from "./json";
 
 /**
@@ -8,6 +9,32 @@ import { jsonObject, objectField, stringField } from "./json";
  * redirect, plus every way a forged callback must fail. The token exchange itself is
  * covered by the Ktor server tests (`OAuthRelayTest`), which stub the provider.
  */
+describe("relay redirect allowlist", () => {
+  it("accepts the custom scheme and an ephemeral loopback listener", () => {
+    for (const uri of [
+      "delifyfiles://auth/callback",
+      "http://127.0.0.1:51234/auth/callback",
+      "http://localhost:8080/auth/callback",
+      "http://[::1]:49152/auth/callback",
+    ]) {
+      expect(isAllowedAppRedirect(uri)).toBe(true);
+    }
+  });
+
+  it("rejects non-loopback hosts, wrong paths, and privileged ports", () => {
+    for (const uri of [
+      "http://127.0.0.1:8787/steal",
+      "http://evil.example:8080/auth/callback",
+      "http://127.0.0.1:80/auth/callback",
+      "https://127.0.0.1:8443/auth/callback",
+      "http://127.0.0.1:99999/auth/callback",
+      "delifyfiles://other/callback",
+    ]) {
+      expect(isAllowedAppRedirect(uri)).toBe(false);
+    }
+  });
+});
+
 describe("oauth relay", () => {
   it("hides providers that have no credentials", async () => {
     const response = await api("/auth/relay/start", {

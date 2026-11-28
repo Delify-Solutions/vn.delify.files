@@ -9,8 +9,10 @@ import {
   assertRedirect,
   providerFor,
   relayCallbackUri,
+  storedProviders,
   type ProviderDef,
 } from "./relay-providers";
+import { decryptSecrets } from "../payments/secrets";
 
 /**
  * Server-side OAuth relay.
@@ -22,7 +24,9 @@ import {
 export function registerRelayRoutes(app: App) {
   app.post("/auth/relay/start", async (c) => {
     const body = await readJson(c.req.raw);
-    const provider = providerFor(c.env, str(body, "provider"));
+    const id = str(body, "provider").toLowerCase();
+    const stored = await storedProviders(c.env, (value) => decryptSecrets(c.env, value));
+    const provider = providerFor(c.env, id, stored.get(id) ?? null);
     if (!provider) throw new HTTPException(404, { message: "provider_not_configured" });
     const appRedirect = str(body, "appRedirect");
     assertRedirect(appRedirect);
@@ -73,7 +77,8 @@ export function registerRelayRoutes(app: App) {
     if (!link) return page("Phiên đăng nhập đã hết hạn", "Hãy quay lại ứng dụng DeFiles và thử lại.", 410);
     if (error || !code) return page("Đăng nhập bị huỷ", "Hãy quay lại ứng dụng DeFiles và thử lại.", 400);
 
-    const provider = providerFor(c.env, link.provider);
+    const stored = await storedProviders(c.env, (value) => decryptSecrets(c.env, value));
+    const provider = providerFor(c.env, link.provider, stored.get(link.provider) ?? null);
     if (!provider) return page("Không đăng nhập được", "Nhà cung cấp chưa được cấu hình.", 401);
 
     try {

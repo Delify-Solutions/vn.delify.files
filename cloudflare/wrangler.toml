@@ -42,8 +42,3 @@ crons = ["* * * * *"]
 
 [observability]
 enabled = true
-
-# Test-only binding used by vitest to load migrations.
-[[migrations]]
-tag = "v1"
-new_classes = []

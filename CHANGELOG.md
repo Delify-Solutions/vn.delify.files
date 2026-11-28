@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.6.0
+
+### Desktop
+
+- The Files tab is a **library the app owns**: folders are created in-app, files are
+  imported into it, and "Xuất ra máy" copies them back out. Browsing no longer walks the
+  machine's home directory, and breadcrumbs never show disk paths.
+- Account screen defaults to `https://zipfile.delify.vn`; the hint no longer suggests a
+  local server.
+
+### Accounts
+
+- Desktop OAuth works against production: the relay now accepts an ephemeral loopback
+  redirect (`http://127.0.0.1:<port>/auth/callback`, RFC 8252) in addition to
+  `delifyfiles://auth/callback`, and still rejects non-loopback hosts, privileged ports
+  and foreign paths.
+- Admin dashboard OAuth provider management (Google/Microsoft/Discord/Telegram) with
+  encrypted client secrets.
+
+### Ads
+
+- Self-serve campaigns: image creatives stored in R2, click-through URLs, weighted
+  rotation per placement, third-party network tags, impression/click counters and a
+  daily rollup with an admin stats endpoint.
+
 ## 0.5.3
 
 - Custom domain **`https://zipfile.delify.vn`** attached to the worker (DNS record +

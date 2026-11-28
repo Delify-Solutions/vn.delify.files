@@ -16,6 +16,8 @@ jobs:
   # ---------------------------------------------------------------- android
   android:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -35,7 +37,7 @@ jobs:
       # Signed with a real upload key when the secrets exist; otherwise a debug APK is
       # produced so a release is never blocked by missing credentials.
       - name: Decode keystore
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        if: env.KEYSTORE_B64 != ''
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > app/release.keystore
           cat >> local.properties <<EOF
@@ -82,6 +84,8 @@ jobs:
             targets: AppImage,Deb
             artifact: appimage
     runs-on: ${{ matrix.os }}
+    env:
+      MAC_CERT_B64: ${{ secrets.MAC_CERT_P12_BASE64 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -95,7 +99,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y fakeroot rpm
 
       - name: Import macOS signing certificate
-        if: runner.os == 'macOS' && secrets.MAC_CERT_P12_BASE64 != ''
+        if: runner.os == 'macOS' && env.MAC_CERT_B64 != ''
         env:
           MAC_CERT_P12_BASE64: ${{ secrets.MAC_CERT_P12_BASE64 }}
           MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
@@ -109,12 +113,14 @@ jobs:
           rm /tmp/cert.p12
           echo "KEYCHAIN=build.keychain" >> "$GITHUB_ENV"
 
+      # One task: Compose rejects formats that belong to another OS, so each runner
+      # packages only the targets declared in its matrix row.
       - name: Package
         shell: bash
-        run: ./gradlew --no-daemon :desktop:packageDmg :desktop:packageMsi -PdesktopTargets=${{ matrix.targets }}
+        run: ./gradlew --no-daemon :desktop:packageDistributionForCurrentOS -PdesktopTargets=${{ matrix.targets }}
 
       - name: Sign the macOS app
-        if: runner.os == 'macOS' && secrets.MAC_CERT_P12_BASE64 != ''
+        if: runner.os == 'macOS' && env.MAC_CERT_B64 != ''
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -123,9 +129,10 @@ jobs:
           APP="desktop/build/compose/binaries/main/app/DeFiles.app"
           codesign --force --deep --options runtime --sign "Developer ID Application" "$APP"
           if [ -n "$APPLE_ID" ]; then
-            xcrun notarytool submit "desktop/build/compose/binaries/main/dmg/DeFiles-1.0.2.dmg" \
+            DMG=$(ls desktop/build/compose/binaries/main/dmg/*.dmg)
+            xcrun notarytool submit "$DMG" \
               --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
-            xcrun stapler staple "desktop/build/compose/binaries/main/dmg/DeFiles-1.0.2.dmg"
+            xcrun stapler staple "$DMG"
           fi
 
       - uses: softprops/action-gh-release@v2
@@ -154,6 +161,8 @@ jobs:
   # --------------------------------------------------------------- cloudflare
   cloudflare:
     runs-on: ubuntu-latest
+    env:
+      CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     defaults:
       run:
         working-directory: cloudflare
@@ -168,7 +177,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - name: Apply migrations
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        if: env.CF_API_TOKEN != ''
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -176,7 +185,7 @@ jobs:
           workingDirectory: cloudflare
           command: d1 migrations apply defiles --remote
       - name: Deploy worker
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        if: env.CF_API_TOKEN != ''
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -191,6 +200,8 @@ jobs:
   # account), so the profile must already match the bundle id.
   ios:
     runs-on: macos-latest
+    env:
+      IOS_CERT_B64: ${{ secrets.IOS_CERT_P12_BASE64 }}
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
@@ -200,7 +211,7 @@ jobs:
         run: xcodegen generate
 
       - name: Import signing certificate and profile
-        if: ${{ secrets.IOS_CERT_P12_BASE64 != '' }}
+        if: env.IOS_CERT_B64 != ''
         env:
           IOS_CERT_P12_BASE64: ${{ secrets.IOS_CERT_P12_BASE64 }}
           IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
@@ -221,9 +232,14 @@ jobs:
         run: |
           TEAM="${{ secrets.APPLE_TEAM_ID }}"
           if [ -z "$TEAM" ]; then
-            echo "::notice::No signing secrets; building an unsigned simulator archive only."
+            echo "::notice::No signing secrets; producing an unsigned device IPA instead."
             xcodebuild -project DelifyFiles.xcodeproj -scheme DelifyFiles \
-              -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+              -destination 'generic/platform=iOS' -archivePath build/DelifyFiles.xcarchive \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO archive
+            APP_PATH=$(find build/DelifyFiles.xcarchive/Products/Applications -maxdepth 1 -name '*.app' | head -1)
+            rm -rf build/unsigned && mkdir -p build/unsigned/Payload
+            cp -R "$APP_PATH" build/unsigned/Payload/
+            (cd build/unsigned && zip -qry "../DeFiles-${{ github.ref_name }}-unsigned.ipa" Payload)
             exit 0
           fi
           cat > ExportOptions.plist <<PLIST
@@ -249,6 +265,7 @@ jobs:
           xcodebuild -project DelifyFiles.xcodeproj -scheme DelifyFiles -destination "id=$DEVICE" test
 
       - uses: softprops/action-gh-release@v2
-        if: ${{ secrets.IOS_CERT_P12_BASE64 != '' }}
         with:
-          files: ios/build/export/*
+          files: |
+            ios/build/export/*.ipa
+            ios/build/*.ipa

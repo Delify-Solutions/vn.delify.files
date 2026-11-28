@@ -3,6 +3,8 @@ import { hashPassword, signToken, verifyPassword } from "../crypto";
 import { intEnv, isValidEmail, isValidPassword, normalizeEmail, nowMs, type Env, type UserRow } from "../types";
 import { loadUser, requireUser, userDto, type App } from "../session";
 import { readJson, str } from "../http";
+import { storedProviders } from "./relay-providers";
+import { decryptSecrets } from "../payments/secrets";
 
 export function registerAuthRoutes(app: App) {
   app.post("/auth/register", async (c) => {
@@ -72,7 +74,7 @@ interface ProviderSpec {
   extra?: Record<string, string>;
 }
 
-function providers(env: Env): ProviderSpec[] {
+function providers(env: Env, stored: Map<string, { clientId: string; clientSecret: string }> = new Map()): ProviderSpec[] {
   const all: ProviderSpec[] = [
     {
       id: "google",
@@ -122,13 +124,24 @@ function providers(env: Env): ProviderSpec[] {
       clientSecret: env.TELEGRAM_CLIENT_SECRET,
     },
   ];
-  return all.filter((p) => p.clientId && p.clientSecret);
+  return all
+    .map((p) => {
+      const fromDashboard = stored.get(p.id);
+      if (!fromDashboard) return p;
+      return { ...p, clientId: fromDashboard.clientId, clientSecret: fromDashboard.clientSecret };
+    })
+    .filter((p) => p.clientId && p.clientSecret);
 }
 
 function registerProviders(app: App) {
-  app.get("/auth/providers", (c) =>
-    c.json({
-      providers: providers(c.env).map((p) => ({
+  /**
+   * What the sign-in screen may show. Merges the environment-configured providers with
+   * the ones enabled in the dashboard, so exactly the working methods appear.
+   */
+  app.get("/auth/providers", async (c) => {
+    const stored = await storedProviders(c.env, (value) => decryptSecrets(c.env, value));
+    return c.json({
+      providers: providers(c.env, stored).map((p) => ({
         id: p.id,
         displayName: p.displayName,
         clientId: p.clientId ?? "",
@@ -137,6 +150,6 @@ function registerProviders(app: App) {
         redirectUris: ["delifyfiles://auth/callback"],
         extraParams: p.extra ?? {},
       })),
-    }),
-  );
+    });
+  });
 }

@@ -9,6 +9,11 @@ export default defineWorkersConfig(async () => {
       poolOptions: {
         workers: {
           wrangler: { configPath: "./wrangler.toml" },
+          // Sequential files: parallel isolated runtimes fight over the same R2
+          // SQLite sidecars in Miniflare.
+          singleWorker: true,
+
+
           miniflare: {
             bindings: {
               TEST_MIGRATIONS: migrations,

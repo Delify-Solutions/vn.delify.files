@@ -24,7 +24,8 @@ export interface ProviderDef {
   extra?: Record<string, string>;
 }
 
-export function providerFor(env: Env, id: string): ProviderDef | null {
+/** The built-in endpoints and scopes for every provider we know how to talk to. */
+export function providerTemplate(env: Env, id: string): ProviderDef | null {
   const tenant = env.MICROSOFT_TENANT ?? "common";
   const all: ProviderDef[] = [
     {
@@ -70,17 +71,62 @@ export function providerFor(env: Env, id: string): ProviderDef | null {
       basicAuth: true,
     },
   ];
-  const found = all.find((p) => p.id === id.toLowerCase()) ?? null;
-  if (!found || !found.clientId || !found.clientSecret) return null;
-  return found;
+  return all.find((p) => p.id === id.toLowerCase()) ?? null;
+}
+
+/**
+ * A provider is usable only when both halves of a client credential exist. The
+ * dashboard (D1, encrypted) wins over the environment so an operator can rotate or
+ * enable a provider without a deploy.
+ */
+export function providerFor(
+  env: Env,
+  id: string,
+  stored?: { clientId: string; clientSecret: string } | null,
+): ProviderDef | null {
+  const template = providerTemplate(env, id);
+  if (!template) return null;
+  const clientId = (stored?.clientId || template.clientId || "").trim();
+  const clientSecret = (stored?.clientSecret || template.clientSecret || "").trim();
+  if (!clientId || !clientSecret) return null;
+  return { ...template, clientId, clientSecret };
+}
+
+/** Loads every dashboard-configured client, decrypting its secret. */
+export async function storedProviders(
+  env: Env,
+  decrypt: (value: string) => Promise<Record<string, string>>,
+): Promise<Map<string, { clientId: string; clientSecret: string }>> {
+  const rows = await env.DB.prepare(
+    "SELECT id, client_id, client_secret, is_active FROM oauth_providers",
+  ).all<{ id: string; client_id: string; client_secret: string; is_active: number }>();
+  const out = new Map<string, { clientId: string; clientSecret: string }>();
+  for (const row of rows.results) {
+    if (row.is_active !== 1) continue;
+    try {
+      const secrets = await decrypt(row.client_secret);
+      const clientSecret = secrets.clientSecret ?? "";
+      if (clientSecret) out.set(row.id, { clientId: row.client_id, clientSecret });
+    } catch {
+      // A row whose key no longer decrypts must not disable the env-configured ones.
+    }
+  }
+  return out;
 }
 
 export function relayCallbackUri(env: Env): string {
   return `${String(env.PUBLIC_URL ?? "").replace(/\/$/, "")}/auth/relay/callback`;
 }
 
+/** Native apps may use either the custom scheme or an ephemeral loopback listener (RFC 8252). */
+const LOOPBACK_REDIRECT = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\]):(\d{2,5})\/auth\/callback$/;
+
 export function isAllowedAppRedirect(uri: string): boolean {
-  return uri === "delifyfiles://auth/callback";
+  if (uri === "delifyfiles://auth/callback") return true;
+  const match = LOOPBACK_REDIRECT.exec(uri);
+  if (!match) return false;
+  const port = Number(match[2]);
+  return port >= 1024 && port <= 65535;
 }
 
 export function assertRedirect(uri: string): void {
