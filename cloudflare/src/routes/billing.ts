@@ -29,38 +29,6 @@ export function registerBillingRoutes(app: App) {
     });
   });
 
-  app.post("/billing/orders", async (c) => {
-    const user = await requireUser(c.env, c.req.header("Authorization") ?? null);
-    const body = await readJson(c.req.raw);
-    const product = await c.env.DB.prepare("SELECT * FROM products WHERE id = ? AND active = 1")
-      .bind(str(body, "productId"))
-      .first<ProductRow>();
-    if (!product) throw new HTTPException(404, { message: "product_not_found" });
-
-    const reference = `DF${Date.now().toString(36).toUpperCase()}${randomToken(3).slice(0, 4).toUpperCase()}`;
-    await c.env.DB.prepare("INSERT INTO config (key, value, updated_at) VALUES (?, ?, ?)")
-      .bind(
-        `order:${reference}`,
-        JSON.stringify({
-          userId: user.id,
-          productId: product.id,
-          amountVnd: product.price_vnd,
-          createdAt: nowMs(),
-          status: "pending",
-        }),
-        nowMs(),
-      )
-      .run();
-    await audit(c.env, user.id, "order.created", reference, product.id);
-    return c.json({
-      reference,
-      productId: product.id,
-      amountVnd: product.price_vnd,
-      instructions:
-        "Chuyển khoản đúng số tiền với nội dung là mã đơn, rồi gửi mã đơn cho bộ phận hỗ trợ để nhận mã kích hoạt.",
-    });
-  });
-
   app.post("/billing/redeem", async (c) => {
     const user = await requireUser(c.env, c.req.header("Authorization") ?? null);
     const body = await readJson(c.req.raw);

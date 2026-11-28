@@ -7,6 +7,9 @@ import { registerSyncRoutes } from "./routes/sync";
 import { registerBillingRoutes } from "./routes/billing";
 import { registerRelayRoutes } from "./routes/relay";
 import { registerConfigRoutes } from "./routes/config";
+import { registerCheckoutRoutes } from "./routes/checkout";
+import { expireOrders } from "./payments/reconcile";
+import { handleSepayWebhook } from "./payments/webhook";
 import type { App } from "./session";
 
 export type { App };
@@ -25,6 +28,13 @@ export function createApp(): App {
 
   app.get("/health", (c) => c.json({ status: "ok" }));
 
+  // SePay posts here. It authenticates itself with the provider's webhook key, so it
+  // is the one unauthenticated write endpoint.
+  app.post("/api/payments/sepay/webhook", async (c) => {
+    const result = await handleSepayWebhook(c.env, c.req.raw);
+    return c.json(result.body, result.status as 200);
+  });
+
   // The admin dashboard is a static asset; the API lives under /auth, /sync, /billing,
   // /admin and /config, so anything else can fall through to ASSETS.
   app.get("/admin-ui", (c) => {
@@ -37,6 +47,7 @@ export function createApp(): App {
   registerSyncRoutes(app);
   registerRelayRoutes(app);
   registerBillingRoutes(app);
+  registerCheckoutRoutes(app);
   registerConfigRoutes(app);
 
   app.onError((err, c) => {
@@ -52,8 +63,9 @@ const app = createApp();
 
 export default {
   fetch: app.fetch,
-  /** Expires paid premium plans whose period ended, then downgrades their quota. */
+  /** Expires lapsed plans and stale gateway orders every minute. */
   async scheduled(_event: ScheduledController, env: Env): Promise<void> {
+    await expireOrders(env);
     await env.DB.prepare(
       "UPDATE users SET plan = 'free', quota_bytes = ? WHERE plan = 'premium' AND plan_expires_at IS NOT NULL AND plan_expires_at <= ?",
     )

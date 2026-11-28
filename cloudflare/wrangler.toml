@@ -13,6 +13,8 @@ binding = "OBJECTS"
 bucket_name = "defiles-objects"
 
 [vars]
+# Dev-only placeholder; production sets it with `wrangler secret put PAYMENT_SECRET_KEY`.
+PAYMENT_SECRET_KEY = ""
 # Public origin used to build OAuth relay callbacks. Set per environment.
 PUBLIC_URL = "http://127.0.0.1:8787"
 FREE_QUOTA_BYTES = "52428800"
@@ -24,7 +26,7 @@ directory = "./public"
 binding = "ASSETS"
 
 [triggers]
-crons = ["17 3 * * *"]
+crons = ["* * * * *"]
 
 [observability]
 enabled = true

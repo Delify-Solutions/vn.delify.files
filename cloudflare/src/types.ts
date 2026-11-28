@@ -3,6 +3,8 @@ export interface Env {
   OBJECTS: R2Bucket;
   JWT_SECRET: string;
   ADMIN_TOKEN: string;
+  /** 32-byte base64 key that encrypts provider credentials at rest. */
+  PAYMENT_SECRET_KEY: string;
   PUBLIC_URL: string;
   FREE_QUOTA_BYTES: string;
   PREMIUM_QUOTA_BYTES: string;
@@ -41,6 +43,8 @@ export interface ProductRow {
   title: string;
   description: string;
   price_vnd: number;
+  /** USD price for the Binance USDT method; 0 disables that method. */
+  price_usdt: number;
   period_days: number;
   benefits: string;
   active: number;

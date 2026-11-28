@@ -13,25 +13,13 @@ async function upsertProduct(id: string, body: Record<string, unknown>) {
 }
 
 describe("premium billing", () => {
-  it("issues an order reference with the product price", async () => {
+  it("lists the products an admin publishes", async () => {
     await upsertProduct("premium-month", {
       title: "Premium 1 tháng",
       priceVnd: 49000,
       periodDays: 30,
       benefits: ["Đồng bộ máy tính & web", "2 GB"],
     });
-    const { token } = await registerUser("order@example.com");
-    const order = await jsonObject(
-      await api("/billing/orders", {
-        method: "POST",
-        headers: { ...auth(token), "Content-Type": "application/json" },
-        body: JSON.stringify({ productId: "premium-month" }),
-      }),
-    );
-    expect(stringField(order, "reference")).toMatch(/^DF/);
-    expect(numberField(order, "amountVnd")).toBe(49000);
-    expect(stringField(order, "instructions").length).toBeGreaterThan(10);
-
     const listed = await jsonObject(await api("/billing/products"));
     const ids = arrayField(listed, "products").map((p) => objectField({ p }, "p")["id"]);
     expect(ids).toContain("premium-month");

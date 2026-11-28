@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.1
+
+### Payment gateways (ported from derouter)
+
+- SePay (VietQR webhook + v2 polling), web2m (bank history polling) and Binance Pay
+  (USDT) replace the manual "send an admin a reference" flow.
+- Orders carry a memo code (`DF` + 8 unambiguous chars, checked against the bank's
+  punctuation stripping) and an exact amount; Vietnamese 4-digit repayment habits are
+  handled by the same code path.
+- Reconciliation is idempotent and total: a transfer is stored once (bank reference,
+  not the provider's two different ids), an order is approved once, and anything
+  unmatched is kept as `needs_review` with a reason instead of being dropped.
+- VND must be exact; USDT accepts overpayment, never underpayment. Money that reached a
+  different account cannot approve an order.
+- Provider credentials are AES-GCM encrypted at rest and never echoed (API returns
+  "đã lưu (…abcd)").
+- Admin dashboard: add gateways, review/assign/dismiss unreconciled transactions.
+- 55 tests on real D1 (18 for money/code/normaliser rules, 12 end-to-end checkout paths).
+
 ## 0.5.0
 
 ### Backend on Cloudflare

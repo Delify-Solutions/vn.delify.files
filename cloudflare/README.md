@@ -52,8 +52,9 @@ That creates `users`, `identities`, `devices`, `objects`, `entitlements`, `produ
 Never put these in `wrangler.toml`.
 
 ```bash
-wrangler secret put JWT_SECRET        # openssl rand -hex 32
-wrangler secret put ADMIN_TOKEN       # openssl rand -hex 24, used by the admin dashboard
+wrangler secret put JWT_SECRET          # openssl rand -hex 32
+wrangler secret put ADMIN_TOKEN         # openssl rand -hex 24, used by the admin dashboard
+wrangler secret put PAYMENT_SECRET_KEY  # openssl rand -base64 32 — encrypts payment credentials
 ```
 
 Optional — configure only the providers you can register:
@@ -82,6 +83,48 @@ A provider appears in `GET /auth/providers` only when both id and secret exist.
 
 Google does not accept custom schemes such as `delifyfiles://`, which is exactly why the
 relay exists: the worker finishes the code exchange and bounces back to the app scheme.
+
+## 4b. Payment gateways
+
+Three receiving gateways are supported (ported from `derouter`):
+
+| Kind | Collects | Verified by |
+|---|---|---|
+| `sepay` | VND via VietQR | webhook (`Authorization: Apikey <key>`) + optional v2 API polling |
+| `web2m` | VND | polling its token-in-URL bank history |
+| `binance` | USDT | polling Binance Pay history (HMAC-signed) |
+
+ACB is intentionally not ported: it signs in with an unofficial copy of the banking
+app's API, which breaks without warning and impersonates the bank's client.
+
+### SePay webhook
+
+1. Open the admin dashboard → **Cổng thanh toán** → add a `sepay` provider with the
+   bank BIN, account number and holder. A webhook key is generated and stored
+   encrypted; the API only ever returns `đã lưu (…abcd)`.
+2. In SePay, set the webhook URL to
+   `https://<your-worker>/api/payments/sepay/webhook` and choose **API Key**
+   authentication, pasting the provider's key.
+3. Optional but recommended: also save the SePay **API token** so the poller catches
+   transfers whose webhook was missed.
+
+### How an order is paid
+
+1. `POST /billing/orders {productId, method}` → pending order with a memo code
+   (`DF` + 8 chars, no `0/O/1/I/L`) and an exact amount.
+2. The customer transfers that exact amount with the code as the memo (or the VietQR
+   image is scanned, which fills both in).
+3. SePay webhook → reconciliation matches the code, checks the receiving account, the
+   currency, the window and the amount, then flips the order to paid and extends
+   premium. The answer is always `{success:true}` so SePay never retries forever.
+4. Anything that does not match is kept as `needs_review` with one reason
+   (`no_code`, `order_not_found`, `wrong_provider`, `order_expired`,
+   `order_not_pending`, `amount_mismatch`, `underpaid`) and appears in the admin
+   **Giao dịch cần kiểm tra** table, where a human can assign it or dismiss it.
+
+Money rules: **VND must be exact**; USDT accepts overpayment but never underpayment.
+Plans are extended from the current expiry, so paying twice for the same order cannot
+happen (the order leaves `pending` on the first approval).
 
 ## 5. Deploy
 
