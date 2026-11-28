@@ -48,8 +48,13 @@ export async function sha256Base64Url(value: string): Promise<string> {
   return toBase64Url(new Uint8Array(digest));
 }
 
-/** PBKDF2-HMAC-SHA256, used for account passwords (not the vault). */
-export async function hashPassword(password: string, iterations = 210_000): Promise<string> {
+/**
+ * PBKDF2-HMAC-SHA256 for account passwords (not the vault, which never leaves the
+ * client). Workers' WebCrypto rejects iteration counts above 100_000, so that is the
+ * ceiling here; the iteration count is stored in the hash so it can be raised later
+ * without invalidating existing accounts.
+ */
+export async function hashPassword(password: string, iterations = 100_000): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits(

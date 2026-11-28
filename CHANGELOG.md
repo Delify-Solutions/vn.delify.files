@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.2
+
+### Deployed to Cloudflare
+
+- Live worker: `https://defiles-api.21a120100061.workers.dev` with D1 (`defiles`, APAC)
+  and R2 (`defiles-objects`); schema + seeds applied to the remote database.
+- `JWT_SECRET`, `ADMIN_TOKEN`, `PAYMENT_SECRET_KEY` stored as worker secrets (never in
+  `wrangler.toml`).
+- Fixed a production-only failure: Workers' WebCrypto rejects PBKDF2 above 100,000
+  iterations, so password hashing now uses 100k and records the count in the hash for
+  future upgrades.
+- Verified on the deployed URL: register/login, JWT, manifest `If-Match` push/pull,
+  R2 object round-trip, plan/quota, admin stats, admin UI, SePay provider with encrypted
+  secrets.
+
 ## 0.5.1
 
 ### Payment gateways (ported from derouter)
