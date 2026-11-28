@@ -7,6 +7,9 @@ struct OAuthAuthorization: Sendable {
     let code: String
     let codeVerifier: String
     let redirectUri: String
+    /// True when the server relay completed the provider exchange and `code` is a
+    /// one-time Delify code to redeem instead of a provider authorization code.
+    var viaRelay: Bool = false
 }
 
 enum OAuthError: Error, LocalizedError, Sendable, Equatable {
@@ -63,6 +66,65 @@ final class OAuthSignIn: NSObject, ASWebAuthenticationPresentationContextProvidi
     static let redirectUri = "delifyfiles://auth/callback"
 
     private var session: ASWebAuthenticationSession?
+
+    /// Google rejects custom-scheme redirect URIs, so the server relay owns the callback.
+    static func requiresRelay(_ providerId: String) -> Bool {
+        providerId.lowercased() == "google"
+    }
+
+    /// Runs the relay flow: the app opens the provider URL minted by the server, then
+    /// captures the one-time code returned on the app scheme.
+    func authorizeViaRelay(provider: SyncProvider, start: RelayStart) async throws -> OAuthAuthorization {
+        guard !start.url.isEmpty, let url = URL(string: start.url) else {
+            throw OAuthError.invalidAuthorizationURL
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            let box = ContinuationBox()
+            let session = ASWebAuthenticationSession(
+                url: url,
+                callbackURLScheme: Self.callbackScheme
+            ) { callbackURL, error in
+                guard box.finish() else { return }
+                if let error {
+                    let ns = error as NSError
+                    if ns.domain == ASWebAuthenticationSessionErrorDomain,
+                       ns.code == ASWebAuthenticationSessionError.canceledLogin.rawValue {
+                        continuation.resume(throwing: OAuthError.cancelled)
+                    } else {
+                        continuation.resume(throwing: error)
+                    }
+                    return
+                }
+                guard let callbackURL,
+                      let callback = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false),
+                      let code = callback.queryItems?.first(where: { $0.name == "code" })?.value,
+                      !code.isEmpty else {
+                    continuation.resume(throwing: OAuthError.missingCode)
+                    return
+                }
+                let returned = callback.queryItems?.first(where: { $0.name == "state" })?.value ?? ""
+                guard returned == start.state else {
+                    continuation.resume(throwing: OAuthError.stateMismatch)
+                    return
+                }
+                continuation.resume(
+                    returning: OAuthAuthorization(
+                        code: code,
+                        codeVerifier: "",
+                        redirectUri: Self.redirectUri,
+                        viaRelay: true
+                    )
+                )
+            }
+            session.presentationContextProvider = self
+            session.prefersEphemeralWebBrowserSession = false
+            self.session = session
+            if !session.start() {
+                _ = box.finish()
+                continuation.resume(throwing: OAuthError.couldNotStart)
+            }
+        }
+    }
 
     func authorize(provider: SyncProvider) async throws -> OAuthAuthorization {
         guard !provider.authorizationEndpoint.isEmpty, !provider.clientId.isEmpty else {

@@ -12,7 +12,16 @@ Redirect URIs used by the clients:
 | Desktop / CLI | `http://127.0.0.1:<port>/auth/callback` (ephemeral port) |
 | Web/dev fallback | `http://127.0.0.1:8787/auth/callback` |
 
-Register both the custom scheme and the loopback form where the provider allows it.
+Register the **HTTPS relay callback** as the primary redirect URI:
+
+```
+https://<your-sync-host>/auth/relay/callback
+```
+
+Google (and some others) refuse custom schemes such as `delifyfiles://`, so the app asks
+the sync server to run the code exchange and then hands the app a one-time code on
+`delifyfiles://auth/callback`. That is why `SYNC_PUBLIC_URL` must be the public HTTPS URL
+of the server, and why the provider console needs the relay path, not the app scheme.
 Loopback redirects are accepted by the DeFiles server for any port on
 `127.0.0.1`/`localhost` with path `/auth/callback`.
 
@@ -30,8 +39,8 @@ Scopes: `openid email profile`.
 
 1. <https://entra.microsoft.com> → App registrations → New registration.
 2. Supported account types: multitenant (personal Microsoft accounts + work/school).
-3. Redirect URI: **Mobile and desktop applications** → `delifyfiles://auth/callback`
-   and/or `http://127.0.0.1:8787/auth/callback`.
+3. Redirect URI: **Web** → `https://<your-sync-host>/auth/relay/callback`; add
+   `http://127.0.0.1:8787/auth/relay/callback` for local testing.
 4. Certificates & secrets → New client secret.
 5. Env: `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`,
    optional `MICROSOFT_TENANT` (default `common`).
@@ -41,7 +50,7 @@ Scopes: `openid email profile`.
 ## Discord
 
 1. <https://discord.com/developers/applications> → New Application → OAuth2.
-2. Add redirect: `delifyfiles://auth/callback` (and the loopback URI).
+2. Add redirect: `https://<your-sync-host>/auth/relay/callback`.
 3. Copy Client ID and Client Secret.
 4. Env: `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`.
 
@@ -50,8 +59,8 @@ Scopes: `identify email`.
 ## Telegram (OIDC)
 
 1. Create a bot with [@BotFather](https://t.me/botfather).
-2. BotFather → your bot → **Login Widget** → add Allowed URLs, including
-   `delifyfiles://auth/callback` and/or your HTTPS callback.
+2. BotFather → your bot → **Login Widget** → add Allowed URLs including
+   `https://<your-sync-host>/auth/relay/callback`.
 3. BotFather shows the **Client ID** and **Client Secret** for the Login Widget.
 4. Env: `TELEGRAM_CLIENT_ID`, `TELEGRAM_CLIENT_SECRET`.
 

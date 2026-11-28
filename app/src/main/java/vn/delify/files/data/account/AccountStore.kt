@@ -27,6 +27,8 @@ data class PendingOAuth(
     val state: String,
     val redirectUri: String,
     val createdAt: Long,
+    /** True when the server relay performs the provider exchange (e.g. Google). */
+    val viaRelay: Boolean = false,
 )
 
 /**
@@ -76,6 +78,18 @@ class AccountStore(context: Context) {
             prefs.edit().putLong(KEY_LAST_SYNC_AT, value).apply()
         }
 
+    /**
+     * Account that owns the on-disk vault cache and vault metadata. Switched accounts must not
+     * inherit the previous account's salt, revision or cached manifest.
+     */
+    var vaultOwnerId: String?
+        get() = prefs.getString(KEY_VAULT_OWNER_ID, null)?.takeIf { it.isNotBlank() }
+        set(value) {
+            prefs.edit().apply {
+                if (value.isNullOrBlank()) remove(KEY_VAULT_OWNER_ID) else putString(KEY_VAULT_OWNER_ID, value)
+            }.apply()
+        }
+
     /** Stable per-install identifier sent as the device name fallback. */
     val deviceId: String
         get() {
@@ -116,6 +130,17 @@ class AccountStore(context: Context) {
             .apply()
     }
 
+    /** Drops all vault state belonging to the previous account: salt, revision, owner and cache. */
+    fun forgetVault() {
+        prefs.edit()
+            .remove(KEY_VAULT_SALT)
+            .remove(KEY_REVISION)
+            .remove(KEY_LAST_SYNC_AT)
+            .remove(KEY_VAULT_OWNER_ID)
+            .apply()
+        clearManifestCache()
+    }
+
     fun setVaultMeta(salt: String?, revision: Long) {
         prefs.edit().apply {
             if (salt.isNullOrBlank()) remove(KEY_VAULT_SALT) else putString(KEY_VAULT_SALT, salt)
@@ -130,6 +155,7 @@ class AccountStore(context: Context) {
             .put("state", pending.state)
             .put("redirectUri", pending.redirectUri)
             .put("createdAt", pending.createdAt)
+            .put("viaRelay", pending.viaRelay)
             .toString()
         prefs.edit().putString(KEY_PENDING_OAUTH, body).apply()
     }
@@ -144,6 +170,7 @@ class AccountStore(context: Context) {
                 state = body.optString("state"),
                 redirectUri = body.optString("redirectUri"),
                 createdAt = body.optLong("createdAt"),
+                viaRelay = body.optBoolean("viaRelay"),
             ).takeIf { it.provider.isNotBlank() && it.verifier.isNotBlank() && it.state.isNotBlank() }
         }.getOrNull()
     }
@@ -232,6 +259,7 @@ class AccountStore(context: Context) {
         private const val KEY_VAULT_SALT = "vaultSalt"
         private const val KEY_REVISION = "revision"
         private const val KEY_LAST_SYNC_AT = "lastSyncAt"
+        private const val KEY_VAULT_OWNER_ID = "vaultOwnerId"
         private const val KEY_PENDING_OAUTH = "pendingOAuth"
     }
 }

@@ -13,6 +13,7 @@ Repo: <https://github.com/Delify-Solutions/vn.delify.files> (private)
 | `core/` | Shared JVM domain: S3 SigV4, WebDAV, chunked AES-GCM encryption, presets |
 | `desktop/` | macOS / Windows app (Compose Desktop, reuses `core`) |
 | `ios/` | iOS app (SwiftUI) |
+| `cloudflare/` | Production backend on Workers + D1 + R2: sync, OAuth relay, premium, admin dashboard |
 | `.github/workflows/` | Android, desktop, and iOS CI |
 
 ## Requirements
@@ -68,7 +69,11 @@ Byte-compatible on Android, desktop, and iOS.
 ## Accounts and sync
 
 DeFiles supports email/password and OAuth/OIDC logins (Google, Microsoft/Outlook,
-Discord, Telegram) against the self-hostable sync server in `server/`.
+Discord, Telegram). Two interchangeable backends implement the same HTTP contract:
+
+- `cloudflare/` — recommended for production: Cloudflare Workers + D1 + R2, with the
+  premium/ads admin dashboard. Deploy guide: [`cloudflare/README.md`](cloudflare/README.md).
+- `server/` — self-hostable Ktor + SQLite, for on-prem or local development.
 
 - The account identifies the user; the **vault passphrase** is separate and never
   leaves the device. The server stores only encrypted manifests and encrypted file
@@ -77,6 +82,22 @@ Discord, Telegram) against the self-hostable sync server in `server/`.
 - Provider setup (Google, Microsoft, Discord, Telegram): [`docs/oauth-setup.md`](docs/oauth-setup.md).
 - Server setup: [`server/README.md`](server/README.md). Without provider credentials,
   only email/password is enabled; `/auth/providers` reflects what is configured.
+
+## Premium
+
+Premium is decided server-side, never by the client:
+
+| | Free | Premium |
+|---|---|---|
+| Storage | 50 MB | 2 GB |
+| Devices | 2 | 10 |
+| Sync across phone ↔ desktop ↔ web | — | ✓ |
+| Web access, shared folders | — | ✓ |
+| Ads | per remote config | hidden |
+
+Admins manage products, prices, redeem codes, ad units and feature flags at
+`https://<worker>.workers.dev/admin-ui`. Ads are configuration, not code: the app reads
+`GET /config`, so placement changes ship without an app update.
 
 ## Security notes
 

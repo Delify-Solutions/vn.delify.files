@@ -108,6 +108,7 @@ fun Application.module(config: ServerConfig) {
     }
 
     configureRoutes(db, tokens, auth, oauth, objects, ServerJson)
+    configureOAuthRelay(config, oauth, auth)
 
     monitor.subscribe(ApplicationStopped) {
         http.close()

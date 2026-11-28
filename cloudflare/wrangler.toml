@@ -1,0 +1,35 @@
+name = "defiles-api"
+main = "src/index.ts"
+compatibility_date = "2024-12-05"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "defiles"
+database_id = "local-dev-placeholder"
+
+[[r2_buckets]]
+binding = "OBJECTS"
+bucket_name = "defiles-objects"
+
+[vars]
+# Public origin used to build OAuth relay callbacks. Set per environment.
+PUBLIC_URL = "http://127.0.0.1:8787"
+FREE_QUOTA_BYTES = "52428800"
+PREMIUM_QUOTA_BYTES = "2147483648"
+TOKEN_TTL_SECONDS = "2592000"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[triggers]
+crons = ["17 3 * * *"]
+
+[observability]
+enabled = true
+
+# Test-only binding used by vitest to load migrations.
+[[migrations]]
+tag = "v1"
+new_classes = []

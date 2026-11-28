@@ -70,9 +70,12 @@ object OAuthCallback {
  * `state`, then completes [await]. It must be closed in a `finally` block.
  */
 class LoopbackOAuthServer(
-    private val expectedState: String,
+    expectedState: String,
     private val timeoutMillis: Long = DEFAULT_TIMEOUT_MILLIS,
 ) : AutoCloseable {
+    /** The relay assigns its own `state`, so this may change after the server starts. */
+    @Volatile
+    var expectedState: String = expectedState
     private val result = CompletableDeferred<OAuthCallbackResult>()
     private val executor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "delify-oauth-loopback").apply { isDaemon = true }

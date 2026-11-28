@@ -37,7 +37,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi)
             packageName = "DeFiles"
-            packageVersion = "1.0.1"
+            packageVersion = "1.0.2"
             description = "DeFiles - trình quản lý tệp cho S3 và WebDAV"
             vendor = "Delify Solutions"
             copyright = "© Delify Solutions (delify.vn)"

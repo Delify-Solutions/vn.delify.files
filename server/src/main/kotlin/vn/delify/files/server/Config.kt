@@ -221,6 +221,9 @@ data class ServerConfig(
  * `http://localhost:<any-port>/auth/callback` are always accepted.
  */
 object RedirectPolicy {
+    /** Loopback callbacks the server itself may use, including its own relay endpoint. */
+    private val LOOPBACK_PATHS = setOf("/auth/callback", "/auth/relay/callback")
+
     fun isAllowed(redirectUri: String, allowlist: Collection<String>): Boolean {
         if (allowlist.any { it == redirectUri }) return true
         val uri = try {
@@ -232,7 +235,7 @@ object RedirectPolicy {
         if (uri.rawUserInfo != null) return false
         if (uri.rawQuery != null) return false
         if (!uri.scheme.equals("http", ignoreCase = true)) return false
-        if (uri.path != "/auth/callback") return false
+        if (uri.path !in LOOPBACK_PATHS) return false
         val host = uri.host ?: return false
         return host.lowercase(Locale.ROOT) == "127.0.0.1" || host.lowercase(Locale.ROOT) == "localhost"
     }

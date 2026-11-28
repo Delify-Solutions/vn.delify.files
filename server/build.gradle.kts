@@ -36,5 +36,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
 
     testImplementation("io.ktor:ktor-server-test-host-jvm:3.0.3")
+    testImplementation(project(":core"))
     testImplementation(kotlin("test"))
 }

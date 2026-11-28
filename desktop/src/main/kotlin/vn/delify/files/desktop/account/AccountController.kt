@@ -102,9 +102,20 @@ class AccountController(
         client.token = token
         try {
             val syncState = client.state()
-            if (session.vaultOwnerId == null) session = session.copy(vaultOwnerId = savedUser.id)
+            val owner = session.vaultOwnerId
+            if (owner != null && owner != savedUser.id) {
+                // Vault state on disk belongs to another account.
+                store.deleteCache()
+                session = session.copy(
+                    vaultSalt = null,
+                    revision = 0,
+                    lastSyncAt = 0,
+                    folderBaselinePending = false,
+                )
+            }
             session = session.copy(
                 user = savedUser,
+                vaultOwnerId = savedUser.id,
                 revision = syncState.revision,
                 vaultSalt = syncState.vaultSalt ?: session.vaultSalt,
             )
@@ -231,17 +242,30 @@ class AccountController(
         _state.update {
             it.copy(busy = true, error = null, status = "Đang mở trình duyệt…", progress = null)
         }
-        val expectedState = Pkce.state()
+        val viaRelay = provider.id.equals("google", ignoreCase = true)
+        var expectedState = Pkce.state()
         val verifier = Pkce.verifier()
         val server = LoopbackOAuthServer(expectedState)
         try {
             server.start()
-            val url = Pkce.authorizationUrl(
-                provider = provider,
-                redirectUri = server.redirectUri,
-                codeChallenge = Pkce.challenge(verifier),
-                state = expectedState,
-            )
+            val url = if (viaRelay) {
+                val client = ensureClient()
+                client.startRelayOAuth(
+                    provider = provider.id,
+                    appRedirect = server.redirectUri,
+                    deviceName = "DeFiles desktop",
+                ).also {
+                    expectedState = it.state
+                    server.expectedState = it.state
+                }.url
+            } else {
+                Pkce.authorizationUrl(
+                    provider = provider,
+                    redirectUri = server.redirectUri,
+                    codeChallenge = Pkce.challenge(verifier),
+                    state = expectedState,
+                )
+            }
             if (!browserOpener(url)) {
                 fail("Không mở được trình duyệt. Hãy mở liên kết đăng nhập thủ công.")
                 return
@@ -263,12 +287,16 @@ class AccountController(
                 is OAuthCallbackResult.Code -> {
                     _state.update { it.copy(status = "Đang xác thực với máy chủ…") }
                     val client = ensureClient()
-                    val result = client.oauth(
-                        provider = provider.id,
-                        code = callback.code,
-                        codeVerifier = verifier,
-                        redirectUri = server.redirectUri,
-                    )
+                    val result = if (viaRelay) {
+                        client.redeemRelay(callback.code)
+                    } else {
+                        client.oauth(
+                            provider = provider.id,
+                            code = callback.code,
+                            codeVerifier = verifier,
+                            redirectUri = server.redirectUri,
+                        )
+                    }
                     val syncState = runCatching { client.state() }.getOrNull()
                     adoptUser(result, syncState)
                     TransferCenter.notify("Đã đăng nhập ${result.user.email}")

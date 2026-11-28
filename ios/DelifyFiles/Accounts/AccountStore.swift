@@ -116,14 +116,27 @@ final class AccountStore {
         defer { isAuthenticating = false }
 
         do {
-            let authorization = try await oauth.authorize(provider: provider)
-            let result = try await api.oauth(
-                provider: provider.id,
-                code: authorization.code,
-                codeVerifier: authorization.codeVerifier,
-                redirectUri: authorization.redirectUri,
-                deviceName: "iPhone · DeFiles"
-            )
+            let authorization: OAuthAuthorization
+            if OAuthSignIn.requiresRelay(provider.id) {
+                let start = try await api.startRelayOAuth(
+                    provider: provider.id,
+                    appRedirect: OAuthSignIn.redirectUri,
+                    deviceName: "iPhone · DeFiles",
+                    scope: provider.scopes.joined(separator: " ")
+                )
+                authorization = try await oauth.authorizeViaRelay(provider: provider, start: start)
+            } else {
+                authorization = try await oauth.authorize(provider: provider)
+            }
+            let result = authorization.viaRelay
+                ? try await api.redeemRelay(code: authorization.code)
+                : try await api.oauth(
+                    provider: provider.id,
+                    code: authorization.code,
+                    codeVerifier: authorization.codeVerifier,
+                    redirectUri: authorization.redirectUri,
+                    deviceName: "iPhone · DeFiles"
+                )
             try await completeAuth(result, client: api)
         } catch let error as OAuthError {
             if error == .cancelled {

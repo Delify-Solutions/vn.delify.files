@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.0
+
+### Backend on Cloudflare
+
+- New `cloudflare/` backend: Workers + D1 + R2 implementing the same API as `server/`
+  (auth, encrypted sync, content-addressed objects, OAuth relay), 25 tests.
+- Server-side OAuth relay so Google sign-in works: providers only accept HTTPS
+  redirects, so the worker finishes the exchange and hands the app a one-time code.
+- Premium: free 50 MB / 2 devices vs premium 2 GB / 10 devices, cross-device sync, web
+  access and shared folders gated by `users.plan` read on every request.
+- Admin dashboard (`/admin-ui`): products and prices, redeem codes for bank-transfer
+  payments, ad unit config, feature flags, manual plan grants, order list, stats.
+- Worker cron downgrades lapsed plans. CI runs typecheck + tests, then deploys from main.
+
+### Apps
+
+- Android 0.4.0: premium status card with plan limits and upgrade offer; remote config
+  client; vault state is now scoped per account so switching logins cannot surface
+  another account's manifest.
+- Core: `plan()`, `remoteConfig()`, `startRelayOAuth()`, `redeemRelay()`.
+
 ## 0.3.1
 
 - Rebranded the product to **DeFiles** by Delify Solutions (delify.vn).

@@ -2,6 +2,7 @@ package vn.delify.files.sync
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -47,6 +48,67 @@ data class ProviderInfo(
 data class AuthResult(
     val token: String = "",
     val user: SyncUser = SyncUser(),
+)
+
+/** Account plan as decided by the server (never trusted from the client). */
+@Serializable
+data class AccountPlan(
+    val plan: String = "free",
+    val expiresAt: Long? = null,
+    val quotaBytes: Long = 0,
+    val usedBytes: Long = 0,
+    val capabilities: PlanCapabilities = PlanCapabilities(),
+    val upgrade: PlanOffer? = null,
+) {
+    val isPremium: Boolean get() = plan == "premium"
+}
+
+@Serializable
+data class PlanCapabilities(
+    val crossDeviceSync: Boolean = false,
+    val webAccess: Boolean = false,
+    val sharedFolders: Boolean = false,
+    val maxDevices: Int = 2,
+)
+
+@Serializable
+data class PlanOffer(
+    val id: String = "",
+    val title: String = "",
+    val priceVnd: Long = 0,
+    val periodDays: Int = 30,
+    val benefits: List<String> = emptyList(),
+)
+
+@Serializable
+data class AdUnitConfig(
+    val enabled: Boolean = false,
+    val unitId: String = "",
+    val format: String = "banner",
+    val every: Int = 8,
+    val frequency: Int = 1,
+)
+
+/** Remote config so ad placement and feature flags change without an app update. */
+@Serializable
+data class RemoteConfig(
+    @SerialName("ads.home_banner") val homeBanner: AdUnitConfig = AdUnitConfig(),
+    @SerialName("ads.file_list") val fileList: AdUnitConfig = AdUnitConfig(format = "native"),
+    val features: FeatureFlags = FeatureFlags(),
+)
+
+@Serializable
+data class FeatureFlags(
+    val webApp: Boolean = true,
+    val sharedFolders: Boolean = true,
+    val minPremiumDays: Int = 30,
+)
+
+/** Provider URL produced by the server OAuth relay. */
+@Serializable
+data class RelayStart(
+    val state: String = "",
+    val url: String = "",
 )
 
 /** Non-2xx response. For `409` conflicts [revision] carries the server's current revision. */
@@ -148,7 +210,20 @@ class SyncApiClient(
         }
     }
 
-    /** Current revision, vault salt, and quota usage. */
+    /** Account plan, quota and premium capabilities as decided by the server. */
+    suspend fun plan(): AccountPlan {
+        val request = builder("account/plan").get().build()
+        return perform(request) { it.decodeJson<AccountPlan>() }
+    }
+
+    /** Remote config: ad units and feature flags. Unauthenticated by design. */
+    suspend fun remoteConfig(): RemoteConfig {
+        val request = builder("config", authenticated = false).get().build()
+        return perform(request) { response ->
+            json.decodeFromString(ConfigWrapper.serializer(), response.bodyText()).config
+        }
+    }
+
     suspend fun state(): SyncState {
         val request = builder("sync/state").get().build()
         return perform(request) { response ->
@@ -245,6 +320,41 @@ class SyncApiClient(
         }
     }
 
+    /**
+     * Starts an OAuth sign-in through the server relay. Needed for providers such as
+     * Google that reject custom-scheme redirect URIs: the server owns the HTTPS callback
+     * and hands the app a one-time code via [redeemRelay].
+     */
+    suspend fun startRelayOAuth(
+        provider: String,
+        appRedirect: String,
+        deviceName: String = DEFAULT_DEVICE_NAME,
+        scope: String = "",
+    ): RelayStart {
+        val request = builder("auth/relay/start", authenticated = false)
+            .post(
+                json.encodeToString(
+                    RelayStartRequest.serializer(),
+                    RelayStartRequest(provider, scope, deviceName, appRedirect),
+                ).toRequestBody(JSON_MEDIA_TYPE),
+            )
+            .build()
+        return perform(request) { it.decodeJson<RelayStart>() }
+    }
+
+    /** Exchanges the relay's one-time code for the account JWT. */
+    suspend fun redeemRelay(code: String): AuthResult {
+        val request = builder("auth/relay/redeem", authenticated = false)
+            .post(
+                json.encodeToString(
+                    RelayRedeemRequest.serializer(),
+                    RelayRedeemRequest(code),
+                ).toRequestBody(JSON_MEDIA_TYPE),
+            )
+            .build()
+        return rememberAuth(perform(request) { it.decodeJson<AuthResult>() })
+    }
+
     private suspend fun authenticate(path: String, body: CredentialsRequest): AuthResult {
         val request = builder(path, authenticated = false)
             .post(
@@ -314,6 +424,9 @@ class SyncApiClient(
             .joinToString("") { "%02x".format(it.toInt() and 0xFF) }
 
     @Serializable
+    private data class ConfigWrapper(val config: RemoteConfig = RemoteConfig(), val version: Int = 1)
+
+    @Serializable
     private data class CredentialsRequest(
         val email: String,
         val password: String,
@@ -327,6 +440,17 @@ class SyncApiClient(
         val redirectUri: String,
         val deviceName: String,
     )
+
+    @Serializable
+    private data class RelayStartRequest(
+        val provider: String,
+        val scope: String,
+        val deviceName: String,
+        val appRedirect: String,
+    )
+
+    @Serializable
+    private data class RelayRedeemRequest(val code: String)
 
     @Serializable
     private data class ProvidersResponse(val providers: List<ProviderInfo> = emptyList())

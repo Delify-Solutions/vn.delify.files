@@ -65,6 +65,12 @@ struct SyncState: Codable, Sendable, Equatable {
 }
 
 /// OAuth provider advertised by `GET /auth/providers`.
+/// Provider URL produced by the server OAuth relay.
+struct RelayStart: Codable, Sendable {
+    var state: String = ""
+    var url: String = ""
+}
+
 struct SyncProvider: Codable, Sendable, Equatable, Identifiable {
     var id: String = ""
     var displayName: String = ""
@@ -231,6 +237,44 @@ actor SyncApiClient {
                     deviceName: deviceName
                 )
             ),
+            contentType: "application/json; charset=utf-8",
+            authenticated: false
+        )
+        let result = try decoder.decode(AuthResult.self, from: try await send(request).0)
+        remember(result)
+        return result
+    }
+
+    /// Starts a relay sign-in on the server (used for providers that reject app schemes).
+    func startRelayOAuth(
+        provider: String,
+        appRedirect: String,
+        deviceName: String = SyncApiClient.defaultDeviceName,
+        scope: String = ""
+    ) async throws -> RelayStart {
+        let request = try makeRequest(
+            path: "auth/relay/start",
+            method: "POST",
+            body: try encoder.encode(
+                RelayStartRequest(
+                    provider: provider,
+                    scope: scope,
+                    deviceName: deviceName,
+                    appRedirect: appRedirect
+                )
+            ),
+            contentType: "application/json; charset=utf-8",
+            authenticated: false
+        )
+        return try decoder.decode(RelayStart.self, from: try await send(request).0)
+    }
+
+    /// Redeems the relay's one-time code for the account token.
+    func redeemRelay(code: String) async throws -> AuthResult {
+        let request = try makeRequest(
+            path: "auth/relay/redeem",
+            method: "POST",
+            body: try encoder.encode(RelayRedeemRequest(code: code)),
             contentType: "application/json; charset=utf-8",
             authenticated: false
         )
@@ -451,6 +495,17 @@ actor SyncApiClient {
         let email: String
         let password: String
         let deviceName: String
+    }
+
+    private struct RelayStartRequest: Encodable {
+        let provider: String
+        let scope: String
+        let deviceName: String
+        let appRedirect: String
+    }
+
+    private struct RelayRedeemRequest: Encodable {
+        let code: String
     }
 
     private struct OAuthRequest: Encodable {

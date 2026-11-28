@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
@@ -66,6 +67,8 @@ import kotlinx.coroutines.launch
 import vn.delify.files.R
 import vn.delify.files.data.account.AccountController
 import vn.delify.files.data.account.AccountState
+import vn.delify.files.sync.AccountPlan
+import vn.delify.files.sync.PlanOffer
 import vn.delify.files.sync.ProviderInfo
 import vn.delify.files.util.formatBytes
 import vn.delify.files.util.formatDate
@@ -76,6 +79,7 @@ fun AccountScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val state by AccountController.state.collectAsStateWithLifecycle()
     val providers by AccountController.providers.collectAsStateWithLifecycle()
+    val plan by AccountController.plan.collectAsStateWithLifecycle()
     val busy by AccountController.busy.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -104,9 +108,9 @@ fun AccountScreen(onBack: () -> Unit) {
         ) {
             when (val current = state) {
                 is AccountState.SignedOut -> SignedOutPanel(providers, busy)
-                is AccountState.NeedsVault -> VaultSetupPanel(current, busy)
-                is AccountState.NeedsUnlock -> VaultUnlockPanel(current, busy)
-                is AccountState.Unlocked -> UnlockedPanel(current)
+                is AccountState.NeedsVault -> VaultSetupPanel(current, busy, plan)
+                is AccountState.NeedsUnlock -> VaultUnlockPanel(current, busy, plan)
+                is AccountState.Unlocked -> UnlockedPanel(current, plan)
                 is AccountState.Syncing -> SyncingPanel(current)
                 is AccountState.Error -> ErrorPanel(current)
             }
@@ -252,13 +256,14 @@ private fun SignedOutPanel(providers: List<ProviderInfo>, busy: Boolean) {
 }
 
 @Composable
-private fun VaultSetupPanel(state: AccountState.NeedsVault, busy: Boolean) {
+private fun VaultSetupPanel(state: AccountState.NeedsVault, busy: Boolean, plan: AccountPlan?) {
     val scope = rememberCoroutineScope()
     var passphrase by remember { mutableStateOf("") }
     var confirmation by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
 
     AccountHeader(state.user.email, state.user.displayName)
+    plan?.let { PlanCard(it) }
 
     WarningCard(
         "Mật khẩu kho mã hoá toàn bộ dữ liệu đồng bộ. Nếu bạn quên mật khẩu này, " +
@@ -299,12 +304,13 @@ private fun VaultSetupPanel(state: AccountState.NeedsVault, busy: Boolean) {
 }
 
 @Composable
-private fun VaultUnlockPanel(state: AccountState.NeedsUnlock, busy: Boolean) {
+private fun VaultUnlockPanel(state: AccountState.NeedsUnlock, busy: Boolean, plan: AccountPlan?) {
     val scope = rememberCoroutineScope()
     var passphrase by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
 
     AccountHeader(state.user.email, state.user.displayName)
+    plan?.let { PlanCard(it) }
     if (state.message != null) {
         Text(state.message, color = MaterialTheme.colorScheme.error)
     }
@@ -336,9 +342,55 @@ private fun VaultUnlockPanel(state: AccountState.NeedsUnlock, busy: Boolean) {
     TextButton(onClick = { AccountController.logout() }) { Text("Đăng xuất") }
 }
 
+/** Premium status plus what the plan unlocks, so gating is never a surprise. */
 @Composable
-private fun UnlockedPanel(state: AccountState.Unlocked) {
+private fun PlanCard(plan: AccountPlan) {
+    AccountCard {
+        SectionTitle(Icons.Filled.Star, if (plan.isPremium) "Gói Premium" else "Gói miễn phí")
+        val expiresAt = plan.expiresAt
+        if (plan.isPremium && expiresAt != null) {
+            InfoRow("Hết hạn", formatDate(expiresAt))
+        }
+        InfoRow("Thiết bị tối đa", plan.capabilities.maxDevices.toString())
+        InfoRow(
+            "Đồng bộ điện thoại ↔ máy tính ↔ web",
+            if (plan.capabilities.crossDeviceSync) "Có" else "Cần Premium",
+        )
+        InfoRow("Truy cập web", if (plan.capabilities.webAccess) "Có" else "Cần Premium")
+        if (!plan.isPremium) {
+            Text(
+                "Premium mở khoá đồng bộ giữa điện thoại, máy tính và web. Mã khoá dữ liệu vẫn chỉ bạn giữ.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            plan.upgrade?.let { offer -> UpgradeOffer(offer) }
+        }
+    }
+}
+
+@Composable
+private fun UpgradeOffer(offer: PlanOffer) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            "${offer.title} · ${formatVnd(offer.priceVnd)} / ${offer.periodDays} ngày",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        offer.benefits.forEach { benefit ->
+            Text("• $benefit", style = MaterialTheme.typography.bodySmall)
+        }
+        Text(
+            "Mở web hoặc liên hệ hỗ trợ để nhận mã kích hoạt, rồi nhập mã trong ứng dụng.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun UnlockedPanel(state: AccountState.Unlocked, plan: AccountPlan?) {
     AccountHeader(state.user.email, state.user.displayName)
+
+    plan?.let { PlanCard(it) }
 
     AccountCard {
         SectionTitle(Icons.Filled.CloudSync, "Trạng thái đồng bộ")
@@ -565,4 +617,11 @@ private fun validate(email: String, password: String): String? {
     }
     if (password.length < 8) return "Mật khẩu phải có ít nhất 8 ký tự."
     return null
+}
+
+/** VND has no minor unit in practice; keep grouping readable for Vietnamese users. */
+private fun formatVnd(amount: Long): String {
+    val digits = amount.toString()
+    val grouped = digits.reversed().chunked(3).joinToString(".").reversed()
+    return "$grouped ₫"
 }

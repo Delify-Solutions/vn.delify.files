@@ -20,6 +20,7 @@ import vn.delify.files.data.LibraryFolder
 import vn.delify.files.data.LibraryItem
 import vn.delify.files.data.LibrarySource
 import vn.delify.files.data.LibraryStore
+import vn.delify.files.sync.AccountPlan
 import vn.delify.files.sync.AuthResult
 import vn.delify.files.sync.ProviderInfo
 import vn.delify.files.sync.SyncApiClient
@@ -95,6 +96,10 @@ object AccountController {
     private val _providers = MutableStateFlow<List<ProviderInfo>>(emptyList())
     val providers: StateFlow<List<ProviderInfo>> = _providers
 
+    /** Server-decided plan; drives premium gating and ad visibility. */
+    private val _plan = MutableStateFlow<AccountPlan?>(null)
+    val plan: StateFlow<AccountPlan?> = _plan
+
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy
 
@@ -141,8 +146,19 @@ object AccountController {
 
     private suspend fun restoreSession(user: SyncUser) {
         val client = api ?: return
-        val remote = runCatching { withContext(Dispatchers.IO) { client.state() } }.getOrNull() ?: return
+        val remote = runCatching { withContext(Dispatchers.IO) { client.state() } }.getOrNull()
+        if (remote == null) {
+            // Offline: still surface the cached plan so premium UI does not flicker to free.
+            refreshPlan(client)
+            return
+        }
         if (currentUser?.id != user.id) return
+        val owner = store.vaultOwnerId
+        if (owner != null && owner != user.id) {
+            // The stored vault metadata belongs to a different account.
+            store.forgetVault()
+        }
+        store.vaultOwnerId = user.id
         val salt = remote.vaultSalt
         if (!salt.isNullOrBlank()) {
             store.setVaultMeta(salt, remote.revision)
@@ -155,6 +171,7 @@ object AccountController {
                 _state.value = AccountState.NeedsVault(user)
             }
         }
+        refreshPlan(client)
     }
 
     fun setBaseUrl(raw: String): Boolean {
@@ -163,6 +180,8 @@ object AccountController {
         if (normalized == store.baseUrl) return true
         if (store.token != null) logout()
         store.baseUrl = normalized
+        // A different server means a different account namespace.
+        store.forgetVault()
         api = null
         refreshProviders()
         return true
@@ -211,13 +230,24 @@ object AccountController {
         }
     }
 
+    private suspend fun refreshPlan(client: SyncApiClient) {
+        val plan = runCatching { withContext(Dispatchers.IO) { client.plan() } }.getOrNull()
+        _plan.value = plan
+    }
+
     private suspend fun onAuthenticated(client: SyncApiClient, result: AuthResult) {
+        val previousOwner = store.vaultOwnerId
+        if (previousOwner != null && previousOwner != result.user.id) {
+            // Another account's vault state must never leak into this session.
+            store.forgetVault()
+        }
         currentUser = result.user
         passphrase = null
         vaultKey = null
         vaultSalt = null
         cachedVault = null
         store.saveSession(result.token, result.user)
+        store.vaultOwnerId = result.user.id
         api = client
 
         val remote = runCatching { withContext(Dispatchers.IO) { client.state() } }.getOrNull()
@@ -237,6 +267,7 @@ object AccountController {
             }
         }
         loadProviders()
+        refreshPlan(client)
     }
 
     /** Creates the vault key for this account. The first successful sync persists the salt. */
@@ -376,6 +407,7 @@ object AccountController {
         vaultKey = null
         vaultSalt = null
         cachedVault = null
+        _plan.value = null
         _state.value = AccountState.SignedOut
     }
 
@@ -394,6 +426,10 @@ object AccountController {
         val redirect = provider.redirectUris.firstOrNull { it.equals(Pkce.REDIRECT_URI, ignoreCase = true) }
             ?: provider.redirectUris.firstOrNull { it.startsWith("delifyfiles://") }
             ?: Pkce.REDIRECT_URI
+        if (providerRequiresRelay(provider.id)) {
+            startRelayOAuth(context, provider, redirect)
+            return
+        }
         val verifier = Pkce.verifier()
         val state = Pkce.state()
         val url = try {
@@ -405,6 +441,53 @@ object AccountController {
         store.savePendingOAuth(
             PendingOAuth(provider.id, verifier, state, redirect, System.currentTimeMillis()),
         )
+        openBrowser(context, url)
+    }
+
+    /**
+     * Providers such as Google reject `delifyfiles://` redirect URIs, so the server owns
+     * the HTTPS callback and hands the app a one-time code. The vault passphrase is not
+     * involved: signing in still leaves the vault locked until it is entered.
+     */
+    private fun startRelayOAuth(context: Context, provider: ProviderInfo, redirect: String) {
+        scope.launch {
+            _busy.value = true
+            val previous = _state.value
+            try {
+                val client = ensureApi()
+                val start = withContext(Dispatchers.IO) {
+                    client.startRelayOAuth(
+                        provider = provider.id,
+                        appRedirect = redirect,
+                        deviceName = deviceName(),
+                    )
+                }
+                if (start.url.isBlank()) {
+                    _state.value = AccountState.Error("Máy chủ không trả về liên kết đăng nhập.", previous)
+                    return@launch
+                }
+                store.savePendingOAuth(
+                    PendingOAuth(
+                        provider = provider.id,
+                        verifier = "",
+                        state = start.state,
+                        redirectUri = redirect,
+                        createdAt = System.currentTimeMillis(),
+                        viaRelay = true,
+                    ),
+                )
+                openBrowser(context, start.url)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                _state.value = AccountState.Error(authErrorMessage(t), previous)
+            } finally {
+                _busy.value = false
+            }
+        }
+    }
+
+    private fun openBrowser(context: Context, url: String) {
         try {
             CustomTabsIntent.Builder()
                 .setShowTitle(true)
@@ -415,6 +498,8 @@ object AccountController {
             fail("Không mở được trình duyệt: ${humanizeError(t)}")
         }
     }
+
+    private fun providerRequiresRelay(id: String): Boolean = id.equals("google", ignoreCase = true)
 
     /** Called by [MainActivity] for `delifyfiles://auth/callback?...` intents. */
     fun handleOAuthRedirect(uri: Uri) {
@@ -468,13 +553,17 @@ object AccountController {
         store.clearPendingOAuth()
         val client = ensureApi()
         val result = withContext(Dispatchers.IO) {
-            client.oauth(
-                provider = pending.provider,
-                code = code,
-                codeVerifier = pending.verifier,
-                redirectUri = pending.redirectUri,
-                deviceName = deviceName(),
-            )
+            if (pending.viaRelay) {
+                client.redeemRelay(code)
+            } else {
+                client.oauth(
+                    provider = pending.provider,
+                    code = code,
+                    codeVerifier = pending.verifier,
+                    redirectUri = pending.redirectUri,
+                    deviceName = deviceName(),
+                )
+            }
         }
         onAuthenticated(client, result)
     }
@@ -714,6 +803,7 @@ object AccountController {
         )
         val cacheSaved = runCatching { store.writeManifestCache(cache, key) }.isSuccess
         store.setVaultMeta(finalSaltText, result.revision)
+        refreshPlan(client)
         store.lastSyncAt = timestamp
         cachedVault = cache
 

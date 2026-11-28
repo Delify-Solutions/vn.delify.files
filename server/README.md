@@ -131,6 +131,24 @@ when the provider reports the email as verified and it matches. Otherwise a new
 account is created (with a reserved `@oauth.delify.invalid` address when the
 provider exposes no verified email).
 
+### OAuth relay (Google and other custom-scheme-hostile providers)
+
+Google only accepts `https://` redirect URIs, so the app cannot receive the authorization
+code directly. The relay does the exchange server-side:
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/auth/relay/start` | `{provider,deviceName,appRedirect,scope?}` → `{state,url}`; register `…/auth/relay/callback` in the provider console |
+| GET | `/auth/relay/callback` | Provider redirect; exchanges the code, then 302s to `appRedirect?code=<one-time>&state=<state>` |
+| POST | `/auth/relay/redeem` | `{code}` → `{token}`; the one-time code is valid for 2 minutes and single use |
+
+The relay owns its own PKCE pair, so the app never contacts the provider. Pending links
+expire after 10 minutes. The relay keeps state in memory: a multi-instance deployment
+needs sticky routing or a shared store.
+
+`SYNC_PUBLIC_URL` must be the public HTTPS base URL, otherwise the relay callback URI
+points at localhost and providers will reject it.
+
 ### Sync
 
 | Method | Path | Headers | Result |

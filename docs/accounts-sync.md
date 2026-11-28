@@ -85,6 +85,24 @@ Client flow for every OAuth provider:
 Telegram uses the same OIDC flow (`https://oauth.telegram.org/auth`). Create the
 client in BotFather → Login Widget; register the redirect URIs there.
 
+### OAuth relay (providers that reject app schemes)
+
+Google (and others) only accept `https://` redirect URIs, so clients use a server-side
+relay instead of direct PKCE. This does not change the zero-knowledge model: the relay
+only mints the account JWT, never touches the vault passphrase.
+
+| Step | Call |
+|---|---|
+| 1 | `POST /auth/relay/start` `{provider,deviceName,appRedirect,scope?}` → `{state,url}` |
+| 2 | Open `url` in the system browser; provider redirects to `…/auth/relay/callback` |
+| 3 | Server 302s to `appRedirect?code=<one-time>&state=<state>` |
+| 4 | `POST /auth/relay/redeem` `{code}` → `{token,user}` |
+
+Rules: `appRedirect` must be allowlisted (`delifyfiles://auth/callback` or a registered
+URI); the one-time code is single use and expires in 2 minutes; pending links expire after
+10 minutes; a forged or reused `state` cannot mint a token. The relay verifies the
+provider ID token exactly as the direct flow does.
+
 ### Sync
 
 | Method | Path | Headers | Result |

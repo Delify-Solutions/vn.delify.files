@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeFiles · Quản trị</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d1117; --surface: #141a23; --surface-2: #1b2330;
+    --border: #2b3646; --fg: #e9eef7; --muted: #9aa7ba;
+    --accent: #5b9cff; --success: #5ad49a; --danger: #ff7a7a; --warning: #ffc46b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 22px; border-bottom: 1px solid var(--border); background: var(--surface);
+  }
+  header h1 { font-size: 16px; margin: 0; letter-spacing: .2px; }
+  header .spacer { flex: 1; }
+  main { max-width: 1080px; margin: 0 auto; padding: 22px; display: grid; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 14px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input, textarea, select {
+    width: 100%; padding: 9px 11px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--fg); font: inherit;
+  }
+  textarea { min-height: 76px; font-family: ui-monospace, monospace; font-size: 13px; }
+  button {
+    padding: 9px 15px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--fg); font: inherit; cursor: pointer;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #06203f; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: progress; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .row > * { flex: 1 1 160px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; }
+  .pill.premium { background: rgba(90,212,154,.15); color: var(--success); }
+  .pill.free { background: rgba(154,167,186,.15); color: var(--muted); }
+  .msg { font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
+  .msg.err { color: var(--danger); }
+  .msg.ok { color: var(--success); }
+  code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DeFiles · Quản trị</h1>
+  <span class="spacer"></span>
+  <span id="who" class="msg"></span>
+  <button id="logout" class="hidden">Đăng xuất</button>
+</header>
+
+<main>
+  <section id="login-card">
+    <h2>Đăng nhập quản trị</h2>
+    <p class="msg">Dùng <code>ADMIN_TOKEN</code> đã cấu hình bằng <code>wrangler secret put ADMIN_TOKEN</code>.</p>
+    <label for="token">Admin token</label>
+    <input id="token" type="password" autocomplete="current-password" placeholder="••••••••">
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="login">Vào bảng điều khiển</button>
+    </div>
+    <div class="msg err" id="login-msg"></div>
+  </section>
+
+  <div id="app" class="hidden">
+    <section>
+      <h2>Tổng quan</h2>
+      <div id="stats" class="grid2"></div>
+    </section>
+
+    <section>
+      <h2>Gói premium</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Tên</th><th>Giá (VND)</th><th>Số ngày</th><th>Bật</th><th></th></tr>
+        </thead>
+        <tbody id="products"></tbody>
+      </table>
+      <div class="row" style="margin-top:14px">
+        <div><label for="p-id">ID</label><input id="p-id" placeholder="premium-month"></div>
+        <div><label for="p-title">Tên</label><input id="p-title" placeholder="Premium 1 tháng"></div>
+        <div><label for="p-price">Giá VND</label><input id="p-price" type="number" value="49000" min="0"></div>
+        <div><label for="p-days">Số ngày</label><input id="p-days" type="number" value="30" min="1"></div>
+      </div>
+      <label for="p-benefits">Quyền lợi (mỗi dòng một mục)</label>
+      <textarea id="p-benefits" placeholder="Đồng bộ giữa điện thoại, máy tính, web&#10;2 GB lưu trữ&#10;Không quảng cáo"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="save-product">Lưu gói</button>
+      </div>
+      <div class="msg" id="product-msg"></div>
+    </section>
+
+    <section>
+      <h2>Mã kích hoạt</h2>
+      <div class="row">
+        <div><label for="c-product">Gói</label><input id="c-product" placeholder="premium-month"></div>
+        <div><label for="c-count">Số lượng</label><input id="c-count" type="number" value="5" min="1" max="100"></div>
+        <div><label for="c-prefix">Tiền tố</label><input id="c-prefix" value="DF" maxlength="6"></div>
+        <button class="primary" id="gen-codes">Tạo mã</button>
+      </div>
+      <div class="msg" id="codes-msg"></div>
+      <pre id="codes" class="msg"></pre>
+    </section>
+
+    <section>
+      <h2>Quảng cáo &amp; tính năng</h2>
+      <div class="grid2">
+        <div>
+          <label for="ads-banner">Banner trang Tệp (JSON)</label>
+          <textarea id="ads-banner"></textarea>
+        </div>
+        <div>
+          <label for="ads-list">Quảng cáo trong danh sách tệp (JSON)</label>
+          <textarea id="ads-list"></textarea>
+        </div>
+      </div>
+      <label for="features">Cờ tính năng (JSON)</label>
+      <textarea id="features"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="save-config">Lưu cấu hình</button>
+        <button id="reload-config">Tải lại</button>
+      </div>
+      <div class="msg" id="config-msg"></div>
+    </section>
+
+    <section>
+      <h2>Cấp premium thủ công</h2>
+      <div class="row">
+        <div><label for="u-id">User ID hoặc email</label><input id="u-id" placeholder="email@example.com"></div>
+        <div><label for="u-days">Số ngày</label><input id="u-days" type="number" value="30" min="1"></div>
+        <button id="grant">Cấp premium</button>
+        <button id="revoke">Hạ về miễn phí</button>
+      </div>
+      <div class="msg" id="grant-msg"></div>
+    </section>
+
+    <section>
+      <h2>Đơn hàng chờ xử lý</h2>
+      <table>
+        <thead><tr><th>Mã đơn</th><th>Gói</th><th>Số tiền</th><th>Tạo lúc</th></tr></thead>
+        <tbody id="orders"></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let token = sessionStorage.getItem("defiles-admin") ?? "";
+
+function msg(el, text, kind) {
+  el.textContent = text ?? "";
+  el.className = `msg ${kind ?? ""}`;
+}
+
+async function call(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(options.headers ?? {}),
+    },
+  });
+  if (response.status === 401) throw new Error("Admin token không đúng hoặc đã hết hiệu lực.");
+  if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+  return response.json();
+}
+
+async function loadStats() {
+  const stats = await call("/admin/stats");
+  $("stats").innerHTML = [
+    ["Người dùng", stats.users],
+    ["Premium", stats.premiumUsers],
+    ["Dung lượng", `${(stats.storageBytes / 1048576).toFixed(1)} MB`],
+    ["Đơn hàng", stats.orders],
+  ].map(([label, value]) => `<div><div style="color:var(--muted);font-size:12px">${label}</div>
+      <div style="font-size:22px;font-weight:600">${value}</div></div>`).join("");
+}
+
+async function loadProducts() {
+  const { products } = await call("/admin/products");
+  $("products").innerHTML = products.map((p) => `
+    <tr>
+      <td><code>${p.id}</code></td><td>${p.title}</td><td>${p.price_vnd.toLocaleString("vi-VN")}</td>
+      <td>${p.period_days}</td><td>${p.active ? "có" : "không"}</td>
+      <td><button data-edit="${p.id}">Sửa</button></td>
+    </tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted)">Chưa có gói nào.</td></tr>`;
+  for (const button of document.querySelectorAll("[data-edit]")) {
+    button.onclick = () => {
+      const product = products.find((p) => p.id === button.dataset.edit);
+      if (!product) return;
+      $("p-id").value = product.id;
+      $("p-title").value = product.title;
+      $("p-price").value = product.price_vnd;
+      $("p-days").value = product.period_days;
+      $("p-benefits").value = JSON.parse(product.benefits || "[]").join("\n");
+      $("c-product").value = product.id;
+    };
+  }
+}
+
+async function loadConfig() {
+  const { config } = await call("/admin/config");
+  const byKey = Object.fromEntries(config.map((entry) => [entry.key, entry.value]));
+  $("ads-banner").value = JSON.stringify(byKey["ads.home_banner"] ?? {}, null, 2);
+  $("ads-list").value = JSON.stringify(byKey["ads.file_list"] ?? {}, null, 2);
+  $("features").value = JSON.stringify(byKey["features"] ?? {}, null, 2);
+}
+
+async function loadOrders() {
+  const { orders } = await call("/admin/orders");
+  $("orders").innerHTML = orders.map((order) => `
+    <tr><td><code>${order.reference}</code></td><td>${order.productId}</td>
+    <td>${Number(order.amountVnd).toLocaleString("vi-VN")}</td>
+    <td>${new Date(order.createdAt).toLocaleString("vi-VN")}</td></tr>`).join("")
+    || `<tr><td colspan="4" style="color:var(--muted)">Chưa có đơn hàng.</td></tr>`;
+}
+
+async function refresh() {
+  await Promise.all([loadStats(), loadProducts(), loadConfig(), loadOrders()]);
+}
+
+$("login").onclick = async () => {
+  token = $("token").value.trim();
+  if (!token) return msg($("login-msg"), "Nhập admin token.", "err");
+  try {
+    await loadStats();
+    sessionStorage.setItem("defiles-admin", token);
+    $("login-msg").textContent = "";
+    $("login-card").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("logout").classList.remove("hidden");
+    $("who").textContent = "Đã đăng nhập";
+    await refresh();
+  } catch (error) {
+    msg($("login-msg"), error.message, "err");
+  }
+};
+
+$("logout").onclick = () => {
+  token = "";
+  sessionStorage.removeItem("defiles-admin");
+  location.reload();
+};
+
+$("save-product").onclick = async () => {
+  const id = $("p-id").value.trim();
+  if (!id) return msg($("product-msg"), "Nhập ID gói.", "err");
+  try {
+    await call(`/admin/products/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        title: $("p-title").value.trim() || id,
+        priceVnd: Number($("p-price").value) || 0,
+        periodDays: Number($("p-days").value) || 30,
+        benefits: $("p-benefits").value.split("\n").map((line) => line.trim()).filter(Boolean),
+        active: true,
+      }),
+    });
+    msg($("product-msg"), "Đã lưu gói.", "ok");
+    await loadProducts();
+    await loadStats();
+  } catch (error) {
+    msg($("product-msg"), error.message, "err");
+  }
+};
+
+$("gen-codes").onclick = async () => {
+  try {
+    const { codes } = await call("/admin/redeem-codes", {
+      method: "POST",
+      body: JSON.stringify({
+        productId: $("c-product").value.trim(),
+        count: Number($("c-count").value) || 1,
+        prefix: $("c-prefix").value.trim() || "DF",
+      }),
+    });
+    msg($("codes-msg"), `Đã tạo ${codes.length} mã. Gửi cho người mua sau khi xác nhận thanh toán.`, "ok");
+    $("codes").textContent = codes.join("\n");
+  } catch (error) {
+    msg($("codes-msg"), error.message, "err");
+  }
+};
+
+$("save-config").onclick = async () => {
+  try {
+    for (const [key, element] of [
+      ["ads.home_banner", $("ads-banner")],
+      ["ads.file_list", $("ads-list")],
+      ["features", $("features")],
+    ]) {
+      const value = JSON.parse(element.value || "{}");
+      await call(`/admin/config/${key}`, { method: "PUT", body: JSON.stringify({ value }) });
+    }
+    msg($("config-msg"), "Đã lưu cấu hình. App nhận thay đổi ở lần mở kế tiếp.", "ok");
+  } catch (error) {
+    msg($("config-msg"), error.message, "err");
+  }
+};
+
+$("reload-config").onclick = async () => {
+  try {
+    await loadConfig();
+    msg($("config-msg"), "Đã tải lại.", "ok");
+  } catch (error) {
+    msg($("config-msg"), error.message, "err");
+  }
+};
+
+async function setPlan(plan) {
+  const target = $("u-id").value.trim();
+  if (!target) return msg($("grant-msg"), "Nhập user ID hoặc email.", "err");
+  try {
+    const lookup = await fetch(`/admin/lookup?q=${encodeURIComponent(target)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const { id } = await lookup.json();
+    if (!id) throw new Error("Không tìm thấy tài khoản.");
+    await call(`/admin/users/${id}/plan`, {
+      method: "POST",
+      body: JSON.stringify({ plan, days: Number($("u-days").value) || 30 }),
+    });
+    msg($("grant-msg"), `Đã đặt gói ${plan} cho ${target}.`, "ok");
+    await loadStats();
+  } catch (error) {
+    msg($("grant-msg"), error.message, "err");
+  }
+}
+
+$("grant").onclick = () => setPlan("premium");
+$("revoke").onclick = () => setPlan("free");
+
+if (token) $("login").click();
+</script>
+</body>
+</html>
