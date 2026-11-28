@@ -6,6 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import vn.delify.files.sync.SyncApiClient
 import vn.delify.files.sync.SyncUser
 import vn.delify.files.sync.VaultCrypto
 import vn.delify.files.sync.VaultManifest
@@ -25,7 +26,7 @@ class AccountStoreTest {
     }
 
     private fun sampleSession() = AccountSession(
-        baseUrl = "http://127.0.0.1:8787",
+        baseUrl = "https://sync.example.com",
         token = "jwt-test-token",
         user = SyncUser(id = "u1", email = "login@example.com", displayName = "Delify", createdAt = 5),
         vaultOwnerId = "u1",
@@ -35,6 +36,13 @@ class AccountStoreTest {
         lastSyncAt = 123456789,
         folderBaselinePending = true,
     )
+
+    @Test
+    fun storedDevelopmentServerMigratesToProduction() {
+        val legacy = sampleSession().copy(baseUrl = SyncApiClient.LOCAL_BASE_URL)
+        store.saveSession(legacy)
+        assertEquals(SyncApiClient.DEFAULT_BASE_URL, AccountStore(dir).loadSession().baseUrl)
+    }
 
     @Test
     fun sessionRoundTripAndSecurePermissions() {

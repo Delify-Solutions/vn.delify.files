@@ -219,9 +219,17 @@ private object AccountStoreJson {
                 createdAt = it.optLong("createdAt", 0),
             )
         }
+        val storedBaseUrl = root.optString("baseUrl", SyncApiClient.DEFAULT_BASE_URL)
+            .ifBlank { SyncApiClient.DEFAULT_BASE_URL }
+        // Builds before 0.6 stored the development server; shipped clients always talk
+        // to production unless the user enters another host on the account screen.
+        val baseUrl = if (storedBaseUrl == SyncApiClient.LOCAL_BASE_URL) {
+            SyncApiClient.DEFAULT_BASE_URL
+        } else {
+            storedBaseUrl
+        }
         return AccountSession(
-            baseUrl = root.optString("baseUrl", SyncApiClient.DEFAULT_BASE_URL)
-                .ifBlank { SyncApiClient.DEFAULT_BASE_URL },
+            baseUrl = baseUrl,
             token = root.optString("token").takeIf { it.isNotBlank() },
             user = user,
             vaultOwnerId = root.optString("vaultOwnerId").takeIf { it.isNotBlank() },
