@@ -15,6 +15,35 @@ npm install -g wrangler
 wrangler login          # or: export CLOUDFLARE_API_TOKEN=...
 ```
 
+## 1b. This deployment (already done)
+
+| What | Value |
+|---|---|
+| API base URL | **`https://zipfile.delify.vn`** |
+| Admin dashboard | `https://zipfile.delify.vn/admin-ui` |
+| Fallback hostname | `https://defiles-api.21a120100061.workers.dev` |
+| D1 | `defiles` — `a6e97b1c-c9f7-4ad5-992e-7baf516f220b` (APAC), all 4 migrations applied |
+| R2 | `defiles-objects` |
+| Secrets | `JWT_SECRET`, `ADMIN_TOKEN`, `PAYMENT_SECRET_KEY` (worker secrets, not in any file) |
+| Custom domain | `zipfile.delify.vn` via `routes` + `custom_domain = true`; DNS + certificate created by Cloudflare |
+
+Verified live on the custom domain: health, register/login, manifest push/pull with
+`If-Match`, R2 object round-trip, `/account/plan`, admin stats, admin UI, SePay provider
+creation with encrypted secrets. Verification rows were deleted afterwards.
+
+Still needed, both require credentials only you can create:
+
+1. **OAuth clients** — register `https://zipfile.delify.vn/auth/relay/callback` at each
+   provider, then `wrangler secret put GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (and
+   `MICROSOFT_*`, `DISCORD_*`, `TELEGRAM_*`) followed by `wrangler deploy`. Until then
+   `/auth/providers` is empty and only email/password shows.
+2. **A SePay receiver** — admin dashboard → *Cổng thanh toán*, then paste
+   `https://zipfile.delify.vn/api/payments/sepay/webhook` and the generated key into
+   SePay with **API Key** auth.
+
+`ADMIN_TOKEN`, `JWT_SECRET` and `PAYMENT_SECRET_KEY` were generated to
+`/tmp/cf-secrets.txt` on this machine; move them to a password manager and delete the file.
+
 ## 2. Create the resources
 
 ```bash

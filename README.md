@@ -13,7 +13,7 @@ Repo: <https://github.com/Delify-Solutions/vn.delify.files> (private)
 | `core/` | Shared JVM domain: S3 SigV4, WebDAV, chunked AES-GCM encryption, presets |
 | `desktop/` | macOS / Windows app (Compose Desktop, reuses `core`) |
 | `ios/` | iOS app (SwiftUI) |
-| `cloudflare/` | Production backend on Workers + D1 + R2: sync, OAuth relay, premium, admin dashboard |
+| `cloudflare/` | Production backend on Workers + D1 + R2: sync, OAuth relay, premium, admin dashboard — live at `zipfile.delify.vn` |
 | `.github/workflows/` | Android, desktop, and iOS CI |
 
 ## Requirements
@@ -96,7 +96,7 @@ Premium is decided server-side, never by the client:
 | Ads | per remote config | hidden |
 
 Admins manage products, prices, redeem codes, ad units and feature flags at
-`https://<worker>.workers.dev/admin-ui`. Ads are configuration, not code: the app reads
+`https://zipfile.delify.vn/admin-ui`. Ads are configuration, not code: the app reads
 `GET /config`, so placement changes ship without an app update.
 
 ## Security notes

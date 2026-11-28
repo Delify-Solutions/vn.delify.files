@@ -3,6 +3,10 @@ main = "src/index.ts"
 compatibility_date = "2024-12-05"
 compatibility_flags = ["nodejs_compat"]
 
+routes = [
+  { pattern = "zipfile.delify.vn", custom_domain = true }
+]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "defiles"
@@ -14,7 +18,7 @@ bucket_name = "defiles-objects"
 
 [vars]
 # Public origin used to build OAuth relay callbacks. Set per environment.
-PUBLIC_URL = "https://defiles-api.21a120100061.workers.dev"
+PUBLIC_URL = "https://zipfile.delify.vn"
 FREE_QUOTA_BYTES = "52428800"
 PREMIUM_QUOTA_BYTES = "2147483648"
 TOKEN_TTL_SECONDS = "2592000"

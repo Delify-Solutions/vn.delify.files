@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.3
+
+- Custom domain **`https://zipfile.delify.vn`** attached to the worker (DNS record +
+  certificate provisioned by Cloudflare); `PUBLIC_URL` now uses it, so OAuth relay and
+  payment URLs point at the domain.
+- Cloudflare MCP server registered in `.mcp.json`; wrangler authenticated.
+- README documents the live deployment, the remaining OAuth/payment credentials, and the
+  secrets handling.
+
 ## 0.5.2
 
 ### Deployed to Cloudflare
