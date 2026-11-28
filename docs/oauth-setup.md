@@ -1,5 +1,7 @@
 # OAuth provider setup
 
+> Quick enable/disable checklist: [`login-methods.md`](login-methods.md).
+
 All providers use Authorization Code + PKCE (S256) and are exchanged server-side.
 Configure only the providers you want; `/auth/providers` hides the rest and the
 login screen only renders enabled providers.

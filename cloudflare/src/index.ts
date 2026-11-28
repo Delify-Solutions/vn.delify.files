@@ -8,6 +8,7 @@ import { registerBillingRoutes } from "./routes/billing";
 import { registerRelayRoutes } from "./routes/relay";
 import { registerConfigRoutes } from "./routes/config";
 import { registerCheckoutRoutes } from "./routes/checkout";
+import { registerAdminAuthRoutes } from "./routes/adminAuth";
 import { expireOrders } from "./payments/reconcile";
 import { handleSepayWebhook } from "./payments/webhook";
 import type { App } from "./session";
@@ -48,6 +49,7 @@ export function createApp(): App {
   registerRelayRoutes(app);
   registerBillingRoutes(app);
   registerCheckoutRoutes(app);
+  registerAdminAuthRoutes(app);
   registerConfigRoutes(app);
 
   app.onError((err, c) => {

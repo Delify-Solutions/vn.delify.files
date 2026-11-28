@@ -22,10 +22,20 @@ PUBLIC_URL = "https://zipfile.delify.vn"
 FREE_QUOTA_BYTES = "52428800"
 PREMIUM_QUOTA_BYTES = "2147483648"
 TOKEN_TTL_SECONDS = "2592000"
+BOOTSTRAP_ADMIN_EMAIL = "contact@delify.vn"
+MAIL_FROM = "contact@delify.vn"
 
 [assets]
 directory = "./public"
 binding = "ASSETS"
+
+# Not a SPA: unknown paths must fall through to the worker's JSON 404, not index.html.
+not_found_handling = "none"
+
+# Cloudflare Email Routing send binding. Requires Email Routing enabled on delify.vn
+# with contact@delify.vn verified (dashboard → Email → Email Routing).
+[[send_email]]
+name = "EMAIL"
 
 [triggers]
 crons = ["* * * * *"]

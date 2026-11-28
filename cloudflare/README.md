@@ -172,7 +172,14 @@ crons = ["17 3 * * *"]
 
 ## 6. Admin dashboard
 
-`https://files-api.delify.vn/admin-ui` — sign in with `ADMIN_TOKEN`.
+`https://zipfile.delify.vn/admin-ui` — sign in with the admin **email + password**
+(bootstrap account `contact@delify.vn`; `ADMIN_TOKEN` still works for scripts and for
+`POST /admin/auth/bootstrap`).
+
+Built on the **Vuexy** HTML admin template. Only the assets the dashboard needs are
+vendored into `cloudflare/public/vuexy/` (~5.5 MB: core CSS, demo CSS, Bootstrap, menu,
+perfect-scrollbar, hammer, i18n, Tabler icon CSS); the template source tree is not
+committed.
 
 It manages:
 

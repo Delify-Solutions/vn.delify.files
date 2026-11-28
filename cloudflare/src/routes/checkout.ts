@@ -152,12 +152,12 @@ export function registerCheckoutRoutes(app: App) {
 
   /** Payment settings: memo prefix, order TTL, manual orders switch. */
   app.get("/admin/payments/settings", async (c) => {
-    requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     return c.json(await paymentSettings(c.env));
   });
 
   app.put("/admin/payments/settings", async (c) => {
-    const actor = requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    const actor = await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const body = await readJson(c.req.raw);
     const updates: [string, string][] = [];
     const prefix = str(body, "prefix");
@@ -189,7 +189,7 @@ export function registerCheckoutRoutes(app: App) {
   });
 
   app.get("/admin/payments/providers", async (c) => {
-    requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const rows = await c.env.DB.prepare(
       "SELECT * FROM payment_providers ORDER BY sort_order ASC, created_at ASC",
     ).all<{ id: string; kind: string; name: string; config: string; secrets: string; is_active: number }>();
@@ -215,7 +215,7 @@ export function registerCheckoutRoutes(app: App) {
   });
 
   app.post("/admin/payments/providers", async (c) => {
-    const actor = requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    const actor = await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const body = await readJson(c.req.raw);
     const kind = str(body, "kind");
     if (!["sepay", "web2m", "binance"].includes(kind)) {
@@ -257,7 +257,7 @@ export function registerCheckoutRoutes(app: App) {
   });
 
   app.get("/admin/payments/transactions", async (c) => {
-    requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const status = c.req.query("status");
     const rows = await envQuery(
       c.env,
@@ -284,7 +284,7 @@ export function registerCheckoutRoutes(app: App) {
   });
 
   app.post("/admin/payments/transactions/:id/resolve", async (c) => {
-    const actor = requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    const actor = await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const body = await readJson(c.req.raw);
     const action = str(body, "action", "assign") === "dismiss" ? "dismiss" : "assign";
     const result = await resolveTransaction(c.env, {
@@ -303,7 +303,7 @@ export function registerCheckoutRoutes(app: App) {
    * WOULD decide, without storing a row or touching an order.
    */
   app.post("/admin/payments/providers/:id/test", async (c) => {
-    requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const provider = await c.env.DB.prepare("SELECT * FROM payment_providers WHERE id = ?")
       .bind(c.req.param("id"))
       .first<{ id: string; kind: string; config: string; secrets: string }>();

@@ -1,451 +1,943 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" class="layout-navbar-fixed layout-menu-fixed layout-compact" dir="ltr"
+      data-skin="default" data-bs-theme="light" data-template="vertical-menu-template-no-customizer">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
 <title>DeFiles · Quản trị</title>
+<link rel="icon" type="image/svg+xml" href="/vuexy/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vuexy/fonts/iconify-icons.css">
+<link rel="stylesheet" href="/vuexy/libs/node-waves/node-waves.css">
+<link rel="stylesheet" href="/vuexy/css/core.css">
+<link rel="stylesheet" href="/vuexy/css/demo.css">
+<link rel="stylesheet" href="/vuexy/libs/perfect-scrollbar/perfect-scrollbar.css">
+<script src="/vuexy/js/helpers.js"></script>
 <style>
-  :root {
-    color-scheme: dark;
-    --bg: #0d1117; --surface: #141a23; --surface-2: #1b2330;
-    --border: #2b3646; --fg: #e9eef7; --muted: #9aa7ba;
-    --accent: #5b9cff; --success: #5ad49a; --danger: #ff7a7a; --warning: #ffc46b;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--fg);
-    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  header {
-    display: flex; align-items: center; gap: 12px;
-    padding: 14px 22px; border-bottom: 1px solid var(--border); background: var(--surface);
-  }
-  header h1 { font-size: 16px; margin: 0; letter-spacing: .2px; }
-  header .spacer { flex: 1; }
-  main { max-width: 1080px; margin: 0 auto; padding: 22px; display: grid; gap: 18px; }
-  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
-  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 14px; }
-  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
-  input, textarea, select {
-    width: 100%; padding: 9px 11px; border-radius: 8px;
-    border: 1px solid var(--border); background: var(--surface-2); color: var(--fg); font: inherit;
-  }
-  textarea { min-height: 76px; font-family: ui-monospace, monospace; font-size: 13px; }
-  button {
-    padding: 9px 15px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--surface-2); color: var(--fg); font: inherit; cursor: pointer;
-  }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #06203f; font-weight: 600; }
-  button:disabled { opacity: .5; cursor: progress; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
-  .row > * { flex: 1 1 160px; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; }
-  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; }
-  .pill.premium { background: rgba(90,212,154,.15); color: var(--success); }
-  .pill.free { background: rgba(154,167,186,.15); color: var(--muted); }
-  .msg { font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
-  .msg.err { color: var(--danger); }
-  .msg.ok { color: var(--success); }
-  code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
-  .hidden { display: none; }
+  /* Only what the template does not provide: a few DeFiles-specific bits. */
+  .stat-value { font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; }
+  .code-cell { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hidden { display: none !important; }
+  #login-view .authentication-inner { max-width: 420px; }
 </style>
 </head>
 <body>
-<header>
-  <h1>DeFiles · Quản trị</h1>
-  <span class="spacer"></span>
-  <span id="who" class="msg"></span>
-  <button id="logout" class="hidden">Đăng xuất</button>
-</header>
 
-<main>
-  <section id="login-card">
-    <h2>Đăng nhập quản trị</h2>
-    <p class="msg">Dùng <code>ADMIN_TOKEN</code> đã cấu hình bằng <code>wrangler secret put ADMIN_TOKEN</code>.</p>
-    <label for="token">Admin token</label>
-    <input id="token" type="password" autocomplete="current-password" placeholder="••••••••">
-    <div class="row" style="margin-top:12px">
-      <button class="primary" id="login">Vào bảng điều khiển</button>
+<!-- Login -->
+<div id="login-view">
+  <div class="container-xxl">
+    <div class="authentication-wrapper authentication-basic container-p-y">
+      <div class="authentication-inner py-6">
+        <div class="card">
+          <div class="card-body">
+            <div class="app-brand justify-content-center mb-6">
+              <span class="app-brand-link">
+                <span class="app-brand-logo demo text-primary">
+                  <svg width="30" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7V5a1 1 0 0 1 1-1h4l2 2h7a1 1 0 0 1 1 1v2"/><path d="M3 9h18l-1.6 9.2A2 2 0 0 1 17.4 20H6.6a2 2 0 0 1-2-1.8L3 9Z"/>
+                  </svg>
+                </span>
+                <span class="app-brand-text demo fw-bold ms-3">DeFiles</span>
+              </span>
+            </div>
+            <h4 class="mb-1">Bảng điều khiển</h4>
+            <p class="mb-6">Đăng nhập bằng tài khoản quản trị của Delify Solutions.</p>
+
+            <form id="login-form" class="mb-4" autocomplete="on">
+              <div class="mb-6">
+                <label class="form-label" for="admin-email">Email</label>
+                <input type="email" class="form-control" id="admin-email" name="email"
+                       placeholder="contact@delify.vn" value="contact@delify.vn" autocomplete="username" required>
+              </div>
+              <div class="mb-6 form-password-toggle">
+                <label class="form-label" for="admin-password">Mật khẩu</label>
+                <div class="input-group input-group-merge">
+                  <input type="password" class="form-control" id="admin-password" name="password"
+                         placeholder="••••••••" autocomplete="current-password" required>
+                  <span class="input-group-text cursor-pointer" id="toggle-pw"><i class="icon-base ti tabler-eye"></i></span>
+                </div>
+              </div>
+              <button class="btn btn-primary d-grid w-100" id="login" type="submit">Đăng nhập</button>
+            </form>
+
+            <p class="text-center mb-0">
+              <a href="#" id="forgot" class="small">Quên mật khẩu?</a>
+            </p>
+            <div class="alert alert-danger mt-4 mb-0 hidden" id="login-msg"></div>
+
+            <div class="hidden mt-6 pt-6 border-top" id="reset-box">
+              <p class="small text-body-secondary">Nhập mã 6 số vừa nhận qua email và mật khẩu mới (tối thiểu 10 ký tự).</p>
+              <div class="mb-3">
+                <label class="form-label" for="reset-code">Mã xác nhận</label>
+                <input class="form-control mono" id="reset-code" inputmode="numeric" maxlength="6" placeholder="123456">
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="reset-password">Mật khẩu mới</label>
+                <input type="password" class="form-control" id="reset-password" autocomplete="new-password">
+              </div>
+              <button class="btn btn-primary w-100" id="do-reset">Đặt lại mật khẩu</button>
+              <div class="alert alert-info mt-3 mb-0 hidden" id="reset-msg"></div>
+            </div>
+          </div>
+        </div>
+        <p class="text-center small text-body-secondary mt-4 mb-0">DeFiles · Delify Solutions · delify.vn</p>
+      </div>
     </div>
-    <div class="msg err" id="login-msg"></div>
-  </section>
-
-  <div id="app" class="hidden">
-    <section>
-      <h2>Tổng quan</h2>
-      <div id="stats" class="grid2"></div>
-    </section>
-
-    <section>
-      <h2>Gói premium</h2>
-      <table>
-        <thead>
-          <tr><th>ID</th><th>Tên</th><th>Giá (VND)</th><th>Số ngày</th><th>Bật</th><th></th></tr>
-        </thead>
-        <tbody id="products"></tbody>
-      </table>
-      <div class="row" style="margin-top:14px">
-        <div><label for="p-id">ID</label><input id="p-id" placeholder="premium-month"></div>
-        <div><label for="p-title">Tên</label><input id="p-title" placeholder="Premium 1 tháng"></div>
-        <div><label for="p-price">Giá VND</label><input id="p-price" type="number" value="49000" min="0"></div>
-        <div><label for="p-days">Số ngày</label><input id="p-days" type="number" value="30" min="1"></div>
-      </div>
-      <label for="p-benefits">Quyền lợi (mỗi dòng một mục)</label>
-      <textarea id="p-benefits" placeholder="Đồng bộ giữa điện thoại, máy tính, web&#10;2 GB lưu trữ&#10;Không quảng cáo"></textarea>
-      <div class="row" style="margin-top:10px">
-        <button class="primary" id="save-product">Lưu gói</button>
-      </div>
-      <div class="msg" id="product-msg"></div>
-    </section>
-
-    <section>
-      <h2>Mã kích hoạt</h2>
-      <div class="row">
-        <div><label for="c-product">Gói</label><input id="c-product" placeholder="premium-month"></div>
-        <div><label for="c-count">Số lượng</label><input id="c-count" type="number" value="5" min="1" max="100"></div>
-        <div><label for="c-prefix">Tiền tố</label><input id="c-prefix" value="DF" maxlength="6"></div>
-        <button class="primary" id="gen-codes">Tạo mã</button>
-      </div>
-      <div class="msg" id="codes-msg"></div>
-      <pre id="codes" class="msg"></pre>
-    </section>
-
-    <section>
-      <h2>Quảng cáo &amp; tính năng</h2>
-      <div class="grid2">
-        <div>
-          <label for="ads-banner">Banner trang Tệp (JSON)</label>
-          <textarea id="ads-banner"></textarea>
-        </div>
-        <div>
-          <label for="ads-list">Quảng cáo trong danh sách tệp (JSON)</label>
-          <textarea id="ads-list"></textarea>
-        </div>
-      </div>
-      <label for="features">Cờ tính năng (JSON)</label>
-      <textarea id="features"></textarea>
-      <div class="row" style="margin-top:10px">
-        <button class="primary" id="save-config">Lưu cấu hình</button>
-        <button id="reload-config">Tải lại</button>
-      </div>
-      <div class="msg" id="config-msg"></div>
-    </section>
-
-    <section>
-      <h2>Cấp premium thủ công</h2>
-      <div class="row">
-        <div><label for="u-id">User ID hoặc email</label><input id="u-id" placeholder="email@example.com"></div>
-        <div><label for="u-days">Số ngày</label><input id="u-days" type="number" value="30" min="1"></div>
-        <button id="grant">Cấp premium</button>
-        <button id="revoke">Hạ về miễn phí</button>
-      </div>
-      <div class="msg" id="grant-msg"></div>
-    </section>
-
-    <section>
-      <h2>Cổng thanh toán</h2>
-      <p class="msg">SePay nhận chuyển khoản VietQR qua webhook; Binance nhận USDT. Tiền vào được đối soát theo mã đơn trong nội dung chuyển khoản.</p>
-      <table>
-        <thead><tr><th>Loại</th><th>Tên</th><th>Tài khoản</th><th>Bật</th></tr></thead>
-        <tbody id="providers"></tbody>
-      </table>
-      <div class="row" style="margin-top:14px">
-        <div><label for="pv-kind">Loại</label>
-          <select id="pv-kind">
-            <option value="sepay">SePay (VietQR)</option>
-            <option value="web2m">web2m</option>
-            <option value="binance">Binance Pay (USDT)</option>
-          </select>
-        </div>
-        <div><label for="pv-name">Tên</label><input id="pv-name" placeholder="Vietcombank chính"></div>
-        <div><label for="pv-bank-bin">Mã BIN ngân hàng</label><input id="pv-bank-bin" placeholder="970436"></div>
-        <div><label for="pv-account">Số tài khoản</label><input id="pv-account" placeholder="0071001234567"></div>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <div><label for="pv-holder">Chủ tài khoản</label><input id="pv-holder" placeholder="DELIFY SOLUTIONS"></div>
-        <div><label for="pv-uid">Binance UID</label><input id="pv-uid" placeholder="123456789"></div>
-        <div><label for="pv-token">API token / Secret</label><input id="pv-token" type="password" placeholder="để trống nếu chỉ dùng webhook"></div>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <button class="primary" id="save-provider">Thêm cổng</button>
-        <button id="load-providers">Tải lại</button>
-      </div>
-      <div class="msg" id="provider-msg"></div>
-    </section>
-
-    <section>
-      <h2>Giao dịch cần kiểm tra</h2>
-      <table>
-        <thead><tr><th>Thời gian</th><th>Số tiền</th><th>Nội dung</th><th>Lý do</th><th>Đơn</th></tr></thead>
-        <tbody id="transactions"></tbody>
-      </table>
-      <div class="msg" id="tx-msg"></div>
-    </section>
-
-    <section>
-      <h2>Đơn hàng chờ xử lý</h2>
-      <table>
-        <thead><tr><th>Mã đơn</th><th>Gói</th><th>Số tiền</th><th>Tạo lúc</th></tr></thead>
-        <tbody id="orders"></tbody>
-      </table>
-    </section>
   </div>
-</main>
+</div>
 
+<!-- App -->
+<div id="app-view" class="layout-wrapper layout-content-navbar hidden">
+  <div class="layout-container">
+    <aside id="layout-menu" class="layout-menu menu-vertical menu">
+      <div class="app-brand demo">
+        <a href="#dashboard" class="app-brand-link" data-route="dashboard">
+          <span class="app-brand-logo demo text-primary">
+            <svg width="28" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7V5a1 1 0 0 1 1-1h4l2 2h7a1 1 0 0 1 1 1v2"/><path d="M3 9h18l-1.6 9.2A2 2 0 0 1 17.4 20H6.6a2 2 0 0 1-2-1.8L3 9Z"/>
+            </svg>
+          </span>
+          <span class="app-brand-text demo menu-text fw-bold ms-3">DeFiles</span>
+        </a>
+        <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
+          <i class="icon-base ti tabler-x d-block d-xl-none"></i>
+        </a>
+      </div>
+      <div class="menu-inner-shadow"></div>
+      <ul class="menu-inner py-1">
+        <li class="menu-item active">
+          <a href="#dashboard" class="menu-link" data-route="dashboard">
+            <i class="menu-icon icon-base ti tabler-layout-dashboard"></i>
+            <div>Tổng quan</div>
+          </a>
+        </li>
+        <li class="menu-header small text-uppercase"><span class="menu-header-text">Kinh doanh</span></li>
+        <li class="menu-item">
+          <a href="#plans" class="menu-link" data-route="plans">
+            <i class="menu-icon icon-base ti tabler-package"></i>
+            <div>Gói premium</div>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#codes" class="menu-link" data-route="codes">
+            <i class="menu-icon icon-base ti tabler-ticket"></i>
+            <div>Mã kích hoạt</div>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#gateways" class="menu-link" data-route="gateways">
+            <i class="menu-icon icon-base ti tabler-credit-card"></i>
+            <div>Cổng thanh toán</div>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#transactions" class="menu-link" data-route="transactions">
+            <i class="menu-icon icon-base ti tabler-receipt"></i>
+            <div>Giao dịch <span class="badge bg-label-warning ms-2 hidden" id="tx-badge">0</span></div>
+          </a>
+        </li>
+        <li class="menu-header small text-uppercase"><span class="menu-header-text">Sản phẩm</span></li>
+        <li class="menu-item">
+          <a href="#config" class="menu-link" data-route="config">
+            <i class="menu-icon icon-base ti tabler-adjustments"></i>
+            <div>Quảng cáo &amp; tính năng</div>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#accounts" class="menu-link" data-route="accounts">
+            <i class="menu-icon icon-base ti tabler-users"></i>
+            <div>Quản trị viên</div>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="#mail" class="menu-link" data-route="mail">
+            <i class="menu-icon icon-base ti tabler-mail"></i>
+            <div>Hộp thư gửi</div>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <div class="layout-page">
+      <nav class="layout-navbar container-xxl navbar-detached navbar navbar-expand-xl align-items-center bg-navbar-theme" id="layout-navbar">
+        <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+          <a class="nav-item nav-link px-0 me-xl-6" href="javascript:void(0)">
+            <i class="icon-base ti tabler-menu-2 icon-md"></i>
+          </a>
+        </div>
+        <div class="navbar-nav-right d-flex align-items-center ms-auto">
+          <ul class="navbar-nav flex-row align-items-center">
+            <li class="nav-item me-3">
+              <span class="badge bg-label-primary" id="who"></span>
+            </li>
+            <li class="nav-item">
+              <button class="btn btn-sm btn-outline-secondary" id="logout">
+                <i class="icon-base ti tabler-logout me-1"></i>Đăng xuất
+              </button>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="content-wrapper">
+        <div class="container-xxl flex-grow-1 container-p-y">
+
+          <!-- Dashboard -->
+          <section data-page="dashboard">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h5 class="mb-0">Tổng quan</h5>
+              <button class="btn btn-sm btn-outline-primary" id="refresh-dashboard">
+                <i class="icon-base ti tabler-refresh me-1"></i>Làm mới
+              </button>
+            </div>
+            <div class="row g-4" id="stats"></div>
+            <div class="row g-4 mt-2">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header"><h5 class="mb-0">Đơn hàng gần đây</h5></div>
+                  <div class="table-responsive">
+                    <table class="table">
+                      <thead><tr><th>Mã đơn</th><th>Gói</th><th>Số tiền</th><th>Tạo lúc</th></tr></thead>
+                      <tbody id="orders"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Plans -->
+          <section data-page="plans" class="hidden">
+            <h5 class="mb-4">Gói premium</h5>
+            <div class="card mb-4">
+              <div class="table-responsive">
+                <table class="table">
+                  <thead><tr><th>ID</th><th>Tên</th><th>VND</th><th>USDT</th><th>Ngày</th><th>Bật</th><th></th></tr></thead>
+                  <tbody id="products"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h5 class="mb-0">Thêm / sửa gói</h5></div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-4"><label class="form-label">ID</label><input class="form-control" id="p-id" placeholder="premium-month"></div>
+                  <div class="col-md-8"><label class="form-label">Tên hiển thị</label><input class="form-control" id="p-title" placeholder="Premium 1 tháng"></div>
+                  <div class="col-md-3"><label class="form-label">Giá VND</label><input class="form-control" id="p-price" type="number" min="0" value="49000"></div>
+                  <div class="col-md-3"><label class="form-label">Giá USDT</label><input class="form-control" id="p-usdt" type="number" min="0" step="0.01" value="0"></div>
+                  <div class="col-md-3"><label class="form-label">Số ngày</label><input class="form-control" id="p-days" type="number" min="1" value="30"></div>
+                  <div class="col-md-3"><label class="form-label">Thứ tự</label><input class="form-control" id="p-sort" type="number" value="0"></div>
+                  <div class="col-12"><label class="form-label">Quyền lợi (mỗi dòng một mục)</label><textarea class="form-control" id="p-benefits" rows="3"></textarea></div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                  <button class="btn btn-primary" id="save-product">Lưu gói</button>
+                  <button class="btn btn-outline-secondary" id="reset-product">Xoá biểu mẫu</button>
+                </div>
+                <div class="alert mt-3 mb-0 hidden" id="product-msg"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Codes -->
+          <section data-page="codes" class="hidden">
+            <h5 class="mb-4">Mã kích hoạt</h5>
+            <div class="card">
+              <div class="card-body">
+                <p class="text-body-secondary">Tạo mã sau khi xác nhận chuyển khoản. Người mua nhập mã trong app để mở premium.</p>
+                <div class="row g-3">
+                  <div class="col-md-4"><label class="form-label">Gói</label><input class="form-control" id="c-product" placeholder="premium-month"></div>
+                  <div class="col-md-3"><label class="form-label">Số lượng</label><input class="form-control" id="c-count" type="number" min="1" max="100" value="5"></div>
+                  <div class="col-md-3"><label class="form-label">Tiền tố</label><input class="form-control" id="c-prefix" maxlength="6" value="DF"></div>
+                  <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" id="gen-codes">Tạo mã</button></div>
+                </div>
+                <div class="alert mt-3 mb-0 hidden" id="codes-msg"></div>
+                <pre class="mono mt-3 mb-0" id="codes"></pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- Gateways -->
+          <section data-page="gateways" class="hidden">
+            <h5 class="mb-4">Cổng thanh toán</h5>
+            <div class="card mb-4">
+              <div class="table-responsive">
+                <table class="table">
+                  <thead><tr><th>Loại</th><th>Tên</th><th>Tài khoản</th><th>Bật</th><th>Bí mật</th></tr></thead>
+                  <tbody id="providers"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card mb-4">
+              <div class="card-header"><h5 class="mb-0">Thêm cổng nhận tiền</h5></div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="form-label">Loại</label>
+                    <select class="form-select" id="pv-kind">
+                      <option value="sepay">SePay (VietQR)</option>
+                      <option value="web2m">web2m</option>
+                      <option value="binance">Binance Pay (USDT)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-8"><label class="form-label">Tên</label><input class="form-control" id="pv-name" placeholder="Vietcombank chính"></div>
+                  <div class="col-md-3"><label class="form-label">Mã BIN</label><input class="form-control" id="pv-bank-bin" placeholder="970436"></div>
+                  <div class="col-md-4"><label class="form-label">Số tài khoản</label><input class="form-control" id="pv-account" placeholder="0071001234567"></div>
+                  <div class="col-md-5"><label class="form-label">Chủ tài khoản</label><input class="form-control" id="pv-holder" placeholder="DELIFY SOLUTIONS"></div>
+                  <div class="col-md-4"><label class="form-label">Binance UID</label><input class="form-control" id="pv-uid" placeholder="123456789"></div>
+                  <div class="col-md-8"><label class="form-label">API token / API secret</label><input class="form-control" id="pv-token" type="password" placeholder="để trống nếu chỉ dùng webhook"></div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                  <button class="btn btn-primary" id="save-provider">Thêm cổng</button>
+                  <button class="btn btn-outline-secondary" id="load-providers">Tải lại</button>
+                </div>
+                <div class="alert mt-3 mb-0 hidden" id="provider-msg"></div>
+                <p class="small text-body-secondary mt-4 mb-0">
+                  Webhook SePay: <code class="mono">https://zipfile.delify.vn/api/payments/sepay/webhook</code>
+                  — chọn xác thực <strong>API Key</strong> trong SePay và dán key của cổng.
+                </p>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h5 class="mb-0">Thiết lập thanh toán</h5></div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-3"><label class="form-label">Tiền tố mã</label><input class="form-control" id="pay-prefix" maxlength="6"></div>
+                  <div class="col-md-3"><label class="form-label">Hết hạn đơn (phút)</label><input class="form-control" id="pay-ttl" type="number" min="10" max="1440"></div>
+                  <div class="col-md-3 d-flex align-items-end"><div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" id="pay-manual">
+                    <label class="form-check-label" for="pay-manual">Cho phép đơn thủ công</label>
+                  </div></div>
+                  <div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary w-100" id="save-pay-settings">Lưu</button></div>
+                </div>
+                <div class="alert mt-3 mb-0 hidden" id="pay-settings-msg"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Transactions -->
+          <section data-page="transactions" class="hidden">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h5 class="mb-0">Giao dịch cần kiểm tra</h5>
+              <button class="btn btn-sm btn-outline-primary" id="refresh-tx"><i class="icon-base ti tabler-refresh me-1"></i>Làm mới</button>
+            </div>
+            <div class="card">
+              <div class="table-responsive">
+                <table class="table">
+                  <thead><tr><th>Thời gian</th><th>Số tiền</th><th>Nội dung</th><th>Lý do</th><th>Đơn</th><th></th></tr></thead>
+                  <tbody id="transactions"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="alert mt-3 mb-0 hidden" id="tx-msg"></div>
+          </section>
+
+          <!-- Config -->
+          <section data-page="config" class="hidden">
+            <h5 class="mb-4">Quảng cáo &amp; tính năng</h5>
+            <div class="card">
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-6"><label class="form-label">Banner trang Tệp (JSON)</label><textarea class="form-control mono" id="ads-banner" rows="6"></textarea></div>
+                  <div class="col-md-6"><label class="form-label">Quảng cáo trong danh sách (JSON)</label><textarea class="form-control mono" id="ads-list" rows="6"></textarea></div>
+                  <div class="col-12"><label class="form-label">Cờ tính năng (JSON)</label><textarea class="form-control mono" id="features" rows="4"></textarea></div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                  <button class="btn btn-primary" id="save-config">Lưu cấu hình</button>
+                  <button class="btn btn-outline-secondary" id="reload-config">Tải lại</button>
+                </div>
+                <div class="alert mt-3 mb-0 hidden" id="config-msg"></div>
+                <p class="small text-body-secondary mt-4 mb-0">App đọc <code>GET /config</code> mỗi lần mở, nên đổi vị trí quảng cáo không cần phát hành bản mới.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Accounts -->
+          <section data-page="accounts" class="hidden">
+            <h5 class="mb-4">Quản trị viên</h5>
+            <div class="card mb-4">
+              <div class="table-responsive">
+                <table class="table">
+                  <thead><tr><th>Email</th><th>Tạo lúc</th><th>Đăng nhập gần nhất</th></tr></thead>
+                  <tbody id="admins"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h5 class="mb-0">Thêm quản trị viên</h5></div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-5"><label class="form-label">Email</label><input class="form-control" id="a-email" type="email" placeholder="ops@delify.vn"></div>
+                  <div class="col-md-5"><label class="form-label">Mật khẩu (≥10 ký tự)</label><input class="form-control" id="a-password" type="password"></div>
+                  <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" id="add-admin">Thêm</button></div>
+                </div>
+                <div class="alert mt-3 mb-0 hidden" id="admin-msg"></div>
+                <hr class="my-4">
+                <h6>Đổi mật khẩu của bạn</h6>
+                <div class="row g-3">
+                  <div class="col-md-5"><label class="form-label">Mật khẩu hiện tại</label><input class="form-control" id="ch-current" type="password"></div>
+                  <div class="col-md-5"><label class="form-label">Mật khẩu mới</label><input class="form-control" id="ch-next" type="password"></div>
+                  <div class="col-md-2 d-flex align-items-end"><button class="btn btn-outline-primary w-100" id="change-password">Đổi</button></div>
+                </div>
+                <div class="alert mt-3 mb-0 hidden" id="ch-msg"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Mail -->
+          <section data-page="mail" class="hidden">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h5 class="mb-0">Hộp thư gửi</h5>
+              <button class="btn btn-sm btn-outline-primary" id="refresh-mail"><i class="icon-base ti tabler-refresh me-1"></i>Làm mới</button>
+            </div>
+            <div class="card">
+              <div class="table-responsive">
+                <table class="table">
+                  <thead><tr><th>Thời gian</th><th>Đến</th><th>Tiêu đề</th><th>Trạng thái</th><th>Lỗi</th></tr></thead>
+                  <tbody id="mail"></tbody>
+                </table>
+              </div>
+            </div>
+            <p class="small text-body-secondary mt-3">Mail lỗi thường do Email Routing chưa bật cho delify.vn hoặc sender chưa xác minh.</p>
+          </section>
+
+        </div>
+        <footer class="content-footer footer bg-footer-theme">
+          <div class="container-xxl">
+            <div class="footer-container d-flex align-items-center justify-content-between py-4">
+              <span class="text-body-secondary">© <span id="year"></span> Delify Solutions · delify.vn</span>
+              <span class="text-body-secondary small">DeFiles admin</span>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+<script src="/vuexy/libs/jquery/jquery.js"></script>
+<script src="/vuexy/libs/popper/popper.js"></script>
+<script src="/vuexy/js/bootstrap.js"></script>
+<script src="/vuexy/libs/node-waves/node-waves.js"></script>
+<script src="/vuexy/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+<script src="/vuexy/libs/hammer/hammer.js"></script>
+<script src="/vuexy/js/menu.js"></script>
 <script>
-const $ = (id) => document.getElementById(id);
-let token = sessionStorage.getItem("defiles-admin") ?? "";
+'use strict';
 
-function msg(el, text, kind) {
-  el.textContent = text ?? "";
-  el.className = `msg ${kind ?? ""}`;
+const $ = (id) => document.getElementById(id);
+let token = sessionStorage.getItem('defiles-admin-session') ?? '';
+let adminEmail = sessionStorage.getItem('defiles-admin-email') ?? '';
+let txCount = 0;
+
+/* ---------------------------------------------------------------- helpers */
+
+function show(el, kind, text) {
+  el.className = `alert alert-${kind} mt-3 mb-0`;
+  el.textContent = text;
+}
+function hide(el) { el.className = 'hidden'; }
+
+function toast(kind, text) {
+  const el = document.createElement('div');
+  el.className = `toast align-items-center text-bg-${kind} border-0`;
+  el.innerHTML = `<div class="d-flex"><div class="toast-body">${text}</div>
+    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
+  $('toast').appendChild(el);
+  new bootstrap.Toast(el, { delay: 4000 }).show();
+  el.addEventListener('hidden.bs.toast', () => el.remove());
 }
 
 async function call(path, options = {}) {
   const response = await fetch(path, {
     ...options,
     headers: {
-      "Authorization": `Bearer ${token}`,
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      Authorization: `Bearer ${token}`,
       ...(options.headers ?? {}),
     },
   });
-  if (response.status === 401) throw new Error("Admin token không đúng hoặc đã hết hiệu lực.");
-  if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+  if (response.status === 401) {
+    signOut('Phiên đăng nhập đã hết hạn.');
+    throw new Error('unauthorized');
+  }
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error ?? `HTTP ${response.status}`);
+  }
   return response.json();
 }
 
-async function loadStats() {
-  const stats = await call("/admin/stats");
-  $("stats").innerHTML = [
-    ["Người dùng", stats.users],
-    ["Premium", stats.premiumUsers],
-    ["Dung lượng", `${(stats.storageBytes / 1048576).toFixed(1)} MB`],
-    ["Đơn hàng", stats.orders],
-  ].map(([label, value]) => `<div><div style="color:var(--muted);font-size:12px">${label}</div>
-      <div style="font-size:22px;font-weight:600">${value}</div></div>`).join("");
+const vnd = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
+const usdt = (n) => (Number(n || 0) / 1e6).toFixed(2).replace(/\.00$/, '') + ' USDT';
+const when = (ms) => (ms ? new Date(ms).toLocaleString('vi-VN') : '—');
+
+/* ---------------------------------------------------------------- routing */
+
+const pages = ['dashboard', 'plans', 'codes', 'gateways', 'transactions', 'config', 'accounts', 'mail'];
+const loaders = {
+  dashboard: loadDashboard,
+  plans: loadProducts,
+  codes: loadProducts,
+  gateways: () => Promise.all([loadProviders(), loadPaySettings()]),
+  transactions: loadTransactions,
+  config: loadConfig,
+  accounts: loadAdmins,
+  mail: loadMail,
+};
+
+function route(name) {
+  const target = pages.includes(name) ? name : 'dashboard';
+  for (const page of pages) {
+    document.querySelector(`[data-page="${page}"]`)?.classList.toggle('hidden', page !== target);
+  }
+  document.querySelectorAll('[data-route]').forEach((link) => {
+    link.closest('.menu-item')?.classList.toggle('active', link.dataset.route === target);
+  });
+  if (location.hash.slice(1) !== target) location.hash = target;
+  loaders[target]?.().catch((e) => toast('danger', e.message));
 }
+
+window.addEventListener('hashchange', () => route(location.hash.slice(1)));
+
+/* ------------------------------------------------------------------ auth */
+
+document.querySelectorAll('[data-route]').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    route(link.dataset.route);
+  });
+});
+
+$('toggle-pw').addEventListener('click', () => {
+  const input = $('admin-password');
+  input.type = input.type === 'password' ? 'text' : 'password';
+});
+
+$('login-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  hide($('login-msg'));
+  const email = $('admin-email').value.trim();
+  const password = $('admin-password').value;
+  if (!email || !password) return show($('login-msg'), 'danger', 'Nhập email và mật khẩu.');
+
+  const response = await fetch('/admin/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    return show($('login-msg'), 'danger', body.error === 'too_many_attempts'
+      ? 'Sai quá nhiều lần. Thử lại sau 15 phút.'
+      : 'Email hoặc mật khẩu không đúng.');
+  }
+  const data = await response.json();
+  token = data.token;
+  adminEmail = data.admin?.email ?? email;
+  sessionStorage.setItem('defiles-admin-session', token);
+  sessionStorage.setItem('defiles-admin-email', adminEmail);
+  $('admin-password').value = '';
+  enterApp();
+});
+
+$('forgot').addEventListener('click', async (event) => {
+  event.preventDefault();
+  const email = $('admin-email').value.trim();
+  if (!email) return show($('login-msg'), 'danger', 'Nhập email trước.');
+  const response = await fetch('/admin/auth/forgot', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  const body = await response.json().catch(() => ({}));
+  show($('login-msg'), 'info', body.message ?? 'Nếu email hợp lệ, mã đã được gửi.');
+  $('reset-box').classList.remove('hidden');
+});
+
+$('do-reset').addEventListener('click', async () => {
+  hide($('reset-msg'));
+  const response = await fetch('/admin/auth/reset', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: $('admin-email').value.trim(),
+      code: $('reset-code').value.trim(),
+      password: $('reset-password').value,
+    }),
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    return show($('reset-msg'), 'danger', body.error === 'password_too_short'
+      ? 'Mật khẩu mới cần ít nhất 10 ký tự.'
+      : 'Mã không đúng hoặc đã hết hạn.');
+  }
+  $('reset-box').classList.add('hidden');
+  $('reset-code').value = '';
+  $('reset-password').value = '';
+  show($('login-msg'), 'success', 'Đã đổi mật khẩu. Đăng nhập bằng mật khẩu mới.');
+});
+
+$('logout').addEventListener('click', () => signOut());
+
+function signOut(message) {
+  token = '';
+  adminEmail = '';
+  sessionStorage.removeItem('defiles-admin-session');
+  sessionStorage.removeItem('defiles-admin-email');
+  $('app-view').classList.add('hidden');
+  $('login-view').classList.remove('hidden');
+  if (message) show($('login-msg'), 'info', message);
+}
+
+function enterApp() {
+  $('login-view').classList.add('hidden');
+  $('app-view').classList.remove('hidden');
+  $('who').textContent = adminEmail || 'Đã đăng nhập';
+  route(location.hash.slice(1) || 'dashboard');
+}
+
+/* ------------------------------------------------------------- dashboard */
+
+async function loadDashboard() {
+  const stats = await call('/admin/stats');
+  const cards = [
+    ['Người dùng', stats.users, 'tabler-users', 'primary'],
+    ['Premium', stats.premiumUsers, 'tabler-crown', 'success'],
+    ['Dung lượng', (stats.storageBytes / 1048576).toFixed(1) + ' MB', 'tabler-database', 'info'],
+    ['Đơn hàng', stats.orders, 'tabler-receipt', 'warning'],
+  ];
+  $('stats').innerHTML = cards.map(([label, value, icon, color]) => `
+    <div class="col-sm-6 col-xl-3">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="text-body-secondary mb-1">${label}</p>
+              <div class="stat-value">${value}</div>
+            </div>
+            <span class="badge bg-label-${color} p-2"><i class="icon-base ti ${icon} icon-md"></i></span>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  const { orders } = await call('/admin/orders');
+  $('orders').innerHTML = orders.slice(0, 10).map((o) => `
+    <tr><td class="mono">${o.reference}</td><td>${o.productId ?? '—'}</td>
+    <td>${vnd(o.amountVnd)}</td><td>${when(o.createdAt)}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="text-body-secondary">Chưa có đơn hàng.</td></tr>';
+}
+
+/* ---------------------------------------------------------------- plans */
+
+let productsCache = [];
 
 async function loadProducts() {
-  const { products } = await call("/admin/products");
-  $("products").innerHTML = products.map((p) => `
+  const { products } = await call('/admin/products');
+  productsCache = products;
+  $('products').innerHTML = products.map((p) => `
     <tr>
-      <td><code>${p.id}</code></td><td>${p.title}</td><td>${p.price_vnd.toLocaleString("vi-VN")}</td>
-      <td>${p.period_days}</td><td>${p.active ? "có" : "không"}</td>
-      <td><button data-edit="${p.id}">Sửa</button></td>
-    </tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted)">Chưa có gói nào.</td></tr>`;
-  for (const button of document.querySelectorAll("[data-edit]")) {
-    button.onclick = () => {
-      const product = products.find((p) => p.id === button.dataset.edit);
-      if (!product) return;
-      $("p-id").value = product.id;
-      $("p-title").value = product.title;
-      $("p-price").value = product.price_vnd;
-      $("p-days").value = product.period_days;
-      $("p-benefits").value = JSON.parse(product.benefits || "[]").join("\n");
-      $("c-product").value = product.id;
-    };
-  }
-}
+      <td class="mono">${p.id}</td><td>${p.title}</td>
+      <td>${vnd(p.price_vnd)}</td><td>${p.price_usdt ?? 0}</td>
+      <td>${p.period_days}</td><td>${p.active ? 'có' : 'không'}</td>
+      <td><button class="btn btn-sm btn-icon btn-text-secondary" data-edit="${p.id}">
+        <i class="icon-base ti tabler-edit"></i></button></td>
+    </tr>`).join('');
 
-async function loadConfig() {
-  const { config } = await call("/admin/config");
-  const byKey = Object.fromEntries(config.map((entry) => [entry.key, entry.value]));
-  $("ads-banner").value = JSON.stringify(byKey["ads.home_banner"] ?? {}, null, 2);
-  $("ads-list").value = JSON.stringify(byKey["ads.file_list"] ?? {}, null, 2);
-  $("features").value = JSON.stringify(byKey["features"] ?? {}, null, 2);
-}
-
-async function loadOrders() {
-  const { orders } = await call("/admin/orders");
-  $("orders").innerHTML = orders.map((order) => `
-    <tr><td><code>${order.reference}</code></td><td>${order.productId}</td>
-    <td>${Number(order.amountVnd).toLocaleString("vi-VN")}</td>
-    <td>${new Date(order.createdAt).toLocaleString("vi-VN")}</td></tr>`).join("")
-    || `<tr><td colspan="4" style="color:var(--muted)">Chưa có đơn hàng.</td></tr>`;
-}
-
-async function loadProviders() {
-  const { providers } = await call("/admin/payments/providers");
-  $("providers").innerHTML = providers.map((p) => `
-    <tr>
-      <td><code>${p.kind}</code></td><td>${p.name}</td>
-      <td>${p.config.accountNumber ?? p.config.uid ?? "-"}</td>
-      <td>${p.isActive ? "có" : "không"}</td>
-    </tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted)">Chưa có cổng nào.</td></tr>`;
-}
-
-async function loadTransactions() {
-  const { transactions } = await call("/admin/payments/transactions?status=needs_review");
-  $("transactions").innerHTML = transactions.map((t) => `
-    <tr>
-      <td>${new Date(t.receivedAt).toLocaleString("vi-VN")}</td>
-      <td>${t.currency === "VND" ? t.amount.toLocaleString("vi-VN") + "đ" : (t.amount / 1e6) + " USDT"}</td>
-      <td style="max-width:280px">${(t.content ?? "").slice(0, 120)}</td>
-      <td><code>${t.reason ?? ""}</code></td>
-      <td>${t.orderId ? `<code>${String(t.orderId).slice(0, 8)}</code>` : "-"}</td>
-    </tr>`).join("") || `<tr><td colspan="5" style="color:var(--muted)">Không có giao dịch cần kiểm tra.</td></tr>`;
-}
-
-$("save-provider").onclick = async () => {
-  const kind = $("pv-kind").value;
-  const config = {
-    bankBin: $("pv-bank-bin").value.trim(),
-    accountNumber: $("pv-account").value.trim(),
-    accountHolder: $("pv-holder").value.trim(),
-    accountName: $("pv-holder").value.trim(),
-    uid: $("pv-uid").value.trim(),
-  };
-  const token = $("pv-token").value.trim();
-  const secrets = kind === "binance"
-    ? { apiKey: token }
-    : { apiToken: token };
-  try {
-    await call("/admin/payments/providers", {
-      method: "POST",
-      body: JSON.stringify({ kind, name: $("pv-name").value.trim() || kind, config, secrets }),
+  document.querySelectorAll('[data-edit]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const p = productsCache.find((x) => x.id === button.dataset.edit);
+      if (!p) return;
+      $('p-id').value = p.id;
+      $('p-title').value = p.title;
+      $('p-price').value = p.price_vnd;
+      $('p-usdt').value = p.price_usdt ?? 0;
+      $('p-days').value = p.period_days;
+      $('p-sort').value = p.sort_order ?? 0;
+      $('p-benefits').value = JSON.parse(p.benefits || '[]').join('\n');
+      $('c-product').value = p.id;
     });
-    msg($("provider-msg"), "Đã thêm cổng. SePay đã sinh webhook key — xem trong chi tiết cổng.", "ok");
-    await loadProviders();
-  } catch (error) {
-    msg($("provider-msg"), error.message, "err");
-  }
-};
+  });
 
-$("load-providers").onclick = async () => {
-  try {
-    await Promise.all([loadProviders(), loadTransactions()]);
-    msg($("provider-msg"), "Đã tải lại.", "ok");
-  } catch (error) {
-    msg($("provider-msg"), error.message, "err");
-  }
-};
-
-async function refresh() {
-  await Promise.all([
-    loadStats(),
-    loadProducts(),
-    loadConfig(),
-    loadOrders(),
-    loadProviders(),
-    loadTransactions(),
-  ]);
+  if (!$('c-product').value && products[0]) $('c-product').value = products[0].id;
+  $('products').insertAdjacentHTML('beforeend', products.length ? '' :
+    '<tr><td colspan="7" class="text-body-secondary">Chưa có gói nào.</td></tr>');
 }
 
-$("login").onclick = async () => {
-  token = $("token").value.trim();
-  if (!token) return msg($("login-msg"), "Nhập admin token.", "err");
-  try {
-    await loadStats();
-    sessionStorage.setItem("defiles-admin", token);
-    $("login-msg").textContent = "";
-    $("login-card").classList.add("hidden");
-    $("app").classList.remove("hidden");
-    $("logout").classList.remove("hidden");
-    $("who").textContent = "Đã đăng nhập";
-    await refresh();
-  } catch (error) {
-    msg($("login-msg"), error.message, "err");
-  }
-};
-
-$("logout").onclick = () => {
-  token = "";
-  sessionStorage.removeItem("defiles-admin");
-  location.reload();
-};
-
-$("save-product").onclick = async () => {
-  const id = $("p-id").value.trim();
-  if (!id) return msg($("product-msg"), "Nhập ID gói.", "err");
+$('save-product').addEventListener('click', async () => {
+  const id = $('p-id').value.trim();
+  if (!id) return show($('product-msg'), 'danger', 'Nhập ID gói.');
   try {
     await call(`/admin/products/${encodeURIComponent(id)}`, {
-      method: "PUT",
+      method: 'PUT',
       body: JSON.stringify({
-        title: $("p-title").value.trim() || id,
-        priceVnd: Number($("p-price").value) || 0,
-        periodDays: Number($("p-days").value) || 30,
-        benefits: $("p-benefits").value.split("\n").map((line) => line.trim()).filter(Boolean),
+        title: $('p-title').value.trim() || id,
+        priceVnd: Number($('p-price').value) || 0,
+        priceUsdt: Number($('p-usdt').value) || 0,
+        periodDays: Number($('p-days').value) || 30,
+        sortOrder: Number($('p-sort').value) || 0,
+        benefits: $('p-benefits').value.split('\n').map((s) => s.trim()).filter(Boolean),
         active: true,
       }),
     });
-    msg($("product-msg"), "Đã lưu gói.", "ok");
+    show($('product-msg'), 'success', 'Đã lưu gói.');
     await loadProducts();
-    await loadStats();
   } catch (error) {
-    msg($("product-msg"), error.message, "err");
+    show($('product-msg'), 'danger', error.message);
   }
-};
+});
 
-$("gen-codes").onclick = async () => {
+$('reset-product').addEventListener('click', () => {
+  for (const id of ['p-id', 'p-title', 'p-benefits']) $(id).value = '';
+  $('p-price').value = 49000;
+  $('p-usdt').value = 0;
+  $('p-days').value = 30;
+  $('p-sort').value = 0;
+  hide($('product-msg'));
+});
+
+/* ---------------------------------------------------------------- codes */
+
+$('gen-codes').addEventListener('click', async () => {
   try {
-    const { codes } = await call("/admin/redeem-codes", {
-      method: "POST",
+    const { codes } = await call('/admin/redeem-codes', {
+      method: 'POST',
       body: JSON.stringify({
-        productId: $("c-product").value.trim(),
-        count: Number($("c-count").value) || 1,
-        prefix: $("c-prefix").value.trim() || "DF",
+        productId: $('c-product').value.trim(),
+        count: Number($('c-count').value) || 1,
+        prefix: $('c-prefix').value.trim() || 'DF',
       }),
     });
-    msg($("codes-msg"), `Đã tạo ${codes.length} mã. Gửi cho người mua sau khi xác nhận thanh toán.`, "ok");
-    $("codes").textContent = codes.join("\n");
+    show($('codes-msg'), 'success', `Đã tạo ${codes.length} mã.`);
+    $('codes').textContent = codes.join('\n');
   } catch (error) {
-    msg($("codes-msg"), error.message, "err");
+    show($('codes-msg'), 'danger', error.message);
   }
-};
+});
 
-$("save-config").onclick = async () => {
-  try {
-    for (const [key, element] of [
-      ["ads.home_banner", $("ads-banner")],
-      ["ads.file_list", $("ads-list")],
-      ["features", $("features")],
-    ]) {
-      const value = JSON.parse(element.value || "{}");
-      await call(`/admin/config/${key}`, { method: "PUT", body: JSON.stringify({ value }) });
-    }
-    msg($("config-msg"), "Đã lưu cấu hình. App nhận thay đổi ở lần mở kế tiếp.", "ok");
-  } catch (error) {
-    msg($("config-msg"), error.message, "err");
-  }
-};
+/* ------------------------------------------------------------- gateways */
 
-$("reload-config").onclick = async () => {
-  try {
-    await loadConfig();
-    msg($("config-msg"), "Đã tải lại.", "ok");
-  } catch (error) {
-    msg($("config-msg"), error.message, "err");
-  }
-};
+async function loadPaySettings() {
+  const settings = await call('/admin/payments/settings');
+  $('pay-prefix').value = settings.prefix;
+  $('pay-ttl').value = settings.ttlMinutes;
+  $('pay-manual').checked = settings.allowManual;
+}
 
-async function setPlan(plan) {
-  const target = $("u-id").value.trim();
-  if (!target) return msg($("grant-msg"), "Nhập user ID hoặc email.", "err");
+$('save-pay-settings').addEventListener('click', async () => {
   try {
-    const lookup = await fetch(`/admin/lookup?q=${encodeURIComponent(target)}`, {
-      headers: { Authorization: `Bearer ${token}` },
+    await call('/admin/payments/settings', {
+      method: 'PUT',
+      body: JSON.stringify({
+        prefix: $('pay-prefix').value.trim(),
+        ttlMinutes: Number($('pay-ttl').value),
+        allowManual: $('pay-manual').checked,
+      }),
     });
-    const { id } = await lookup.json();
-    if (!id) throw new Error("Không tìm thấy tài khoản.");
-    await call(`/admin/users/${id}/plan`, {
-      method: "POST",
-      body: JSON.stringify({ plan, days: Number($("u-days").value) || 30 }),
-    });
-    msg($("grant-msg"), `Đã đặt gói ${plan} cho ${target}.`, "ok");
-    await loadStats();
+    show($('pay-settings-msg'), 'success', 'Đã lưu thiết lập.');
   } catch (error) {
-    msg($("grant-msg"), error.message, "err");
+    show($('pay-settings-msg'), 'danger', error.message === 'invalid_prefix'
+      ? 'Tiền tố cần 2–6 chữ cái.' : error.message === 'invalid_ttl'
+        ? 'Thời gian hết hạn cần 10–1440 phút.' : error.message);
+  }
+});
+
+async function loadProviders() {
+  const { providers } = await call('/admin/payments/providers');
+  $('providers').innerHTML = providers.map((p) => `
+    <tr>
+      <td><span class="badge bg-label-primary">${p.kind}</span></td>
+      <td>${p.name}</td>
+      <td class="mono">${p.config.accountNumber ?? p.config.uid ?? '—'}</td>
+      <td>${p.isActive ? '<span class="badge bg-label-success">bật</span>' : '<span class="badge bg-label-secondary">tắt</span>'}</td>
+      <td class="mono small">${Object.entries(p.secrets).map(([k, v]) => `${k}: ${v ?? '—'}`).join('<br>')}</td>
+    </tr>`).join('') || '<tr><td colspan="5" class="text-body-secondary">Chưa có cổng nào.</td></tr>';
+}
+
+$('load-providers').addEventListener('click', () => {
+  Promise.all([loadProviders(), loadPaySettings()]).catch((e) => toast('danger', e.message));
+});
+
+$('save-provider').addEventListener('click', async () => {
+  const kind = $('pv-kind').value;
+  const apiSecret = $('pv-token').value.trim();
+  const config = {
+    bankBin: $('pv-bank-bin').value.trim(),
+    accountNumber: $('pv-account').value.trim(),
+    accountHolder: $('pv-holder').value.trim(),
+    accountName: $('pv-holder').value.trim(),
+    uid: $('pv-uid').value.trim(),
+  };
+  const secrets = kind === 'binance'
+    ? { apiKey: apiSecret }
+    : { apiToken: apiSecret };
+  try {
+    await call('/admin/payments/providers', {
+      method: 'POST',
+      body: JSON.stringify({ kind, name: $('pv-name').value.trim() || kind, config, secrets }),
+    });
+    show($('provider-msg'), 'success', 'Đã thêm cổng. Key webhook SePay đã sinh và lưu mã hoá.');
+    await loadProviders();
+  } catch (error) {
+    show($('provider-msg'), 'danger', error.message);
+  }
+});
+
+/* ---------------------------------------------------------- transactions */
+
+async function loadTransactions() {
+  const { transactions } = await call('/admin/payments/transactions?status=needs_review');
+  txCount = transactions.length;
+  $('tx-badge').textContent = String(txCount);
+  $('tx-badge').classList.toggle('hidden', txCount === 0);
+
+  $('transactions').innerHTML = transactions.map((t) => `
+    <tr>
+      <td class="text-nowrap">${when(t.receivedAt)}</td>
+      <td>${t.currency === 'VND' ? vnd(t.amount) : usdt(t.amount)}</td>
+      <td class="code-cell" title="${(t.content ?? '').replace(/"/g, '&quot;')}">${t.content ?? ''}</td>
+      <td><span class="badge bg-label-warning">${t.reason ?? ''}</span></td>
+      <td class="mono">${t.orderId ? t.orderId.slice(0, 8) : '—'}</td>
+      <td class="text-nowrap">
+        <button class="btn btn-sm btn-success me-1" data-assign="${t.id}" data-order="${t.orderId ?? ''}">Gán</button>
+        <button class="btn btn-sm btn-outline-secondary" data-dismiss="${t.id}">Bỏ qua</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" class="text-body-secondary">Không có giao dịch cần kiểm tra.</td></tr>';
+
+  document.querySelectorAll('[data-assign]').forEach((button) => {
+    button.addEventListener('click', () => resolveTx(button.dataset.assign, 'assign', button.dataset.order));
+  });
+  document.querySelectorAll('[data-dismiss]').forEach((button) => {
+    button.addEventListener('click', () => resolveTx(button.dataset.dismiss, 'dismiss', ''));
+  });
+}
+
+async function resolveTx(transactionId, action, orderId) {
+  try {
+    await call(`/admin/payments/transactions/${transactionId}/resolve`, {
+      method: 'POST',
+      body: JSON.stringify({ action, orderId: orderId || null }),
+    });
+    show($('tx-msg'), 'success', action === 'assign' ? 'Đã kích hoạt gói.' : 'Đã bỏ qua giao dịch.');
+    await loadTransactions();
+  } catch (error) {
+    show($('tx-msg'), 'danger', error.message);
   }
 }
 
-$("grant").onclick = () => setPlan("premium");
-$("revoke").onclick = () => setPlan("free");
+$('refresh-tx').addEventListener('click', () => loadTransactions().catch((e) => toast('danger', e.message)));
 
-if (token) $("login").click();
+/* --------------------------------------------------------------- config */
+
+async function loadConfig() {
+  const { config } = await call('/admin/config');
+  const byKey = Object.fromEntries(config.map((entry) => [entry.key, entry.value]));
+  $('ads-banner').value = JSON.stringify(byKey['ads.home_banner'] ?? {}, null, 2);
+  $('ads-list').value = JSON.stringify(byKey['ads.file_list'] ?? {}, null, 2);
+  $('features').value = JSON.stringify(byKey['features'] ?? {}, null, 2);
+}
+
+$('save-config').addEventListener('click', async () => {
+  try {
+    for (const [key, element] of [
+      ['ads.home_banner', $('ads-banner')],
+      ['ads.file_list', $('ads-list')],
+      ['features', $('features')],
+    ]) {
+      await call(`/admin/config/${key}`, {
+        method: 'PUT',
+        body: JSON.stringify({ value: JSON.parse(element.value || '{}') }),
+      });
+    }
+    show($('config-msg'), 'success', 'Đã lưu cấu hình.');
+  } catch (error) {
+    show($('config-msg'), 'danger', error.message);
+  }
+});
+
+$('reload-config').addEventListener('click', () => loadConfig().catch((e) => toast('danger', e.message)));
+
+/* -------------------------------------------------------------- accounts */
+
+async function loadAdmins() {
+  const { admins } = await call('/admin/auth/admins');
+  $('admins').innerHTML = admins.map((a) => `
+    <tr><td>${a.email}</td><td>${when(a.created_at)}</td><td>${when(a.last_login_at)}</td></tr>`).join('');
+}
+
+$('add-admin').addEventListener('click', async () => {
+  try {
+    await call('/admin/auth/admins', {
+      method: 'POST',
+      body: JSON.stringify({ email: $('a-email').value.trim(), password: $('a-password').value }),
+    });
+    show($('admin-msg'), 'success', 'Đã thêm quản trị viên.');
+    $('a-email').value = '';
+    $('a-password').value = '';
+    await loadAdmins();
+  } catch (error) {
+    show($('admin-msg'), 'danger', error.message === 'password_too_short'
+      ? 'Mật khẩu cần ít nhất 10 ký tự.'
+      : error.message === 'admin_exists' ? 'Email này đã là quản trị viên.' : error.message);
+  }
+});
+
+$('change-password').addEventListener('click', async () => {
+  try {
+    await call('/admin/auth/password', {
+      method: 'POST',
+      body: JSON.stringify({ current: $('ch-current').value, password: $('ch-next').value }),
+    });
+    show($('ch-msg'), 'success', 'Đã đổi mật khẩu.');
+    $('ch-current').value = '';
+    $('ch-next').value = '';
+  } catch (error) {
+    show($('ch-msg'), 'danger', error.message === 'password_too_short'
+      ? 'Mật khẩu mới cần ít nhất 10 ký tự.' : 'Mật khẩu hiện tại không đúng.');
+  }
+});
+
+/* ------------------------------------------------------------------ mail */
+
+async function loadMail() {
+  const { mail } = await call('/admin/mail');
+  $('mail').innerHTML = mail.map((m) => `
+    <tr>
+      <td class="text-nowrap">${when(m.created_at)}</td>
+      <td>${m.to_addr ?? '—'}</td>
+      <td class="code-cell">${m.subject ?? '—'}</td>
+      <td>${m.status === 'sent' || m.status === 'received'
+        ? `<span class="badge bg-label-success">${m.status}</span>`
+        : `<span class="badge bg-label-danger">${m.status}</span>`}</td>
+      <td class="code-cell text-body-secondary small">${m.error ?? ''}</td>
+    </tr>`).join('') || '<tr><td colspan="5" class="text-body-secondary">Chưa có mail nào.</td></tr>';
+}
+
+$('refresh-mail').addEventListener('click', () => loadMail().catch((e) => toast('danger', e.message)));
+$('refresh-dashboard').addEventListener('click', () => loadDashboard().catch((e) => toast('danger', e.message)));
+
+/* ------------------------------------------------------------------ boot */
+
+$('year').textContent = String(new Date().getFullYear());
+
+if (token) {
+  fetch('/admin/auth/me', { headers: { Authorization: `Bearer ${token}` } })
+    .then((response) => {
+      if (!response.ok) throw new Error('expired');
+      return response.json();
+    })
+    .then(({ admin }) => {
+      adminEmail = admin?.email ?? adminEmail;
+      enterApp();
+    })
+    .catch(() => signOut());
+}
 </script>
 </body>
 </html>

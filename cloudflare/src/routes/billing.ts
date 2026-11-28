@@ -80,7 +80,7 @@ export function registerBillingRoutes(app: App) {
   // ------------------------------------------------------------------ admin
 
   app.post("/admin/redeem-codes", async (c) => {
-    const actor = requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    const actor = await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const body = await readJson(c.req.raw);
     const productId = str(body, "productId");
     const product = await c.env.DB.prepare("SELECT id FROM products WHERE id = ?").bind(productId).first();
@@ -103,7 +103,7 @@ export function registerBillingRoutes(app: App) {
   });
 
   app.get("/admin/orders", async (c) => {
-    requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const rows = await c.env.DB.prepare(
       "SELECT key, value, updated_at FROM config WHERE key LIKE 'order:%' ORDER BY updated_at DESC LIMIT 200",
     ).all<{ key: string; value: string; updated_at: number }>();
@@ -117,7 +117,7 @@ export function registerBillingRoutes(app: App) {
 
   /** Resolves an email or id to a user id so the admin panel can act on either. */
   app.get("/admin/lookup", async (c) => {
-    requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const query = (c.req.query("q") ?? "").trim().toLowerCase();
     if (!query) return c.json({ id: null });
     const row = await c.env.DB.prepare("SELECT id FROM users WHERE id = ? OR email = ?")
@@ -127,7 +127,7 @@ export function registerBillingRoutes(app: App) {
   });
 
   app.post("/admin/users/:id/plan", async (c) => {
-    const actor = requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    const actor = await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const id = safeId(c.req.param("id"));
     const body = await readJson(c.req.raw);
     const plan = str(body, "plan") === "premium" ? "premium" : "free";

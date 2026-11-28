@@ -79,6 +79,7 @@ fun AccountScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val state by AccountController.state.collectAsStateWithLifecycle()
     val providers by AccountController.providers.collectAsStateWithLifecycle()
+    val providerStatus by AccountController.providerStatus.collectAsStateWithLifecycle()
     val plan by AccountController.plan.collectAsStateWithLifecycle()
     val busy by AccountController.busy.collectAsStateWithLifecycle()
 
@@ -107,7 +108,7 @@ fun AccountScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             when (val current = state) {
-                is AccountState.SignedOut -> SignedOutPanel(providers, busy)
+                is AccountState.SignedOut -> SignedOutPanel(providers, providerStatus, busy)
                 is AccountState.NeedsVault -> VaultSetupPanel(current, busy, plan)
                 is AccountState.NeedsUnlock -> VaultUnlockPanel(current, busy, plan)
                 is AccountState.Unlocked -> UnlockedPanel(current, plan)
@@ -119,7 +120,11 @@ fun AccountScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun SignedOutPanel(providers: List<ProviderInfo>, busy: Boolean) {
+private fun SignedOutPanel(
+    providers: List<ProviderInfo>,
+    providerStatus: AccountController.ProviderStatus,
+    busy: Boolean,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var serverUrl by rememberSaveable { mutableStateOf(AccountController.serverUrl) }
@@ -230,26 +235,56 @@ private fun SignedOutPanel(providers: List<ProviderInfo>, busy: Boolean) {
 
     AccountCard {
         SectionTitle(Icons.Filled.Lock, "Đăng nhập bằng nhà cung cấp")
-        if (providers.isEmpty()) {
-            Text(
-                "Máy chủ chưa cấu hình nhà cung cấp đăng nhập nào.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            TextButton(onClick = { AccountController.refreshProviders() }) {
-                Text("Tải lại danh sách")
-            }
-        } else {
-            providers.forEach { provider ->
-                OutlinedButton(
-                    onClick = { AccountController.startOAuth(context, provider) },
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    ProviderIcon(provider.id)
-                    Spacer(Modifier.width(10.dp))
-                    Text(provider.displayName.ifBlank { provider.id })
+        when {
+            // Still asking: do not flash "nothing configured" while the request is open.
+            providerStatus.loading && providers.isEmpty() -> {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Đang kiểm tra máy chủ…", style = MaterialTheme.typography.bodySmall)
                 }
+            }
+            // Server unreachable: email/password is the only thing that can work, and the
+            // user should know why the buttons are missing rather than guess.
+            providerStatus.reachable == false -> {
+                Text(
+                    "Không kết nối được máy chủ để kiểm tra phương thức đăng nhập" +
+                        (providerStatus.error?.let { ": $it" } ?: "."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                Text(
+                    "Email và mật khẩu vẫn dùng được nếu máy chủ trực tuyến trở lại.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = { AccountController.refreshProviders() }) { Text("Thử lại") }
+            }
+            providers.isEmpty() -> {
+                Text(
+                    "Máy chủ chưa cấu hình phương thức đăng nhập nào ngoài email/mật khẩu.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = { AccountController.refreshProviders() }) { Text("Tải lại danh sách") }
+            }
+            else -> {
+                providers.forEach { provider ->
+                    OutlinedButton(
+                        onClick = { AccountController.startOAuth(context, provider) },
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        ProviderIcon(provider.id)
+                        Spacer(Modifier.width(10.dp))
+                        Text(provider.displayName.ifBlank { provider.id })
+                    }
+                }
+                Text(
+                    "Danh sách này do máy chủ trả về, nên chỉ hiện phương thức đang bật.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

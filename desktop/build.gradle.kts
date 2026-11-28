@@ -35,7 +35,15 @@ compose.desktop {
         mainClass = "vn.delify.files.desktop.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi)
+            // Compose rejects formats belonging to another OS, so each build machine
+            // declares its own via -PdesktopTargets (see the CI matrix and README).
+            val requested = (findProperty("desktopTargets") as String?)
+                ?.split(',')
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.map { TargetFormat.valueOf(it) }
+                ?: listOf(TargetFormat.Dmg, TargetFormat.Msi)
+            targetFormats(*requested.toTypedArray())
             packageName = "DeFiles"
             packageVersion = "1.0.2"
             description = "DeFiles - trình quản lý tệp cho S3 và WebDAV"
@@ -55,6 +63,13 @@ compose.desktop {
             macOS {
                 bundleID = "vn.delify.files.desktop"
                 dockName = "DeFiles"
+            }
+
+            linux {
+                packageName = "defiles"
+                menuGroup = "DeFiles"
+                appCategory = "Utility"
+                debMaintainer = "contact@delify.vn"
             }
 
             windows {

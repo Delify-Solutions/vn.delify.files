@@ -15,3 +15,9 @@ ios/DerivedData/
 ios/*.xcworkspace/xcuserdata/
 ios/*.xcodeproj/xcuserdata/
 *.xcuserstate
+
+dist/
+cloudflare/.dev.vars
+
+# Vuexy template source (assets are copied into cloudflare/public/vuexy)
+vuexy-html-admin-template/

@@ -80,6 +80,7 @@ Discord, Telegram). Two interchangeable backends implement the same HTTP contrac
   blobs. If the passphrase is lost, the vault cannot be recovered.
 - Full HTTP contract and threat model: [`docs/accounts-sync.md`](docs/accounts-sync.md).
 - Provider setup (Google, Microsoft, Discord, Telegram): [`docs/oauth-setup.md`](docs/oauth-setup.md).
+- Enable/disable a sign-in method in one deploy: [`docs/login-methods.md`](docs/login-methods.md).
 - Server setup: [`server/README.md`](server/README.md). Without provider credentials,
   only email/password is enabled; `/auth/providers` reflects what is configured.
 

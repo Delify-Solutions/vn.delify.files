@@ -28,16 +28,31 @@ export async function requireUser(env: Env, header: string | null): Promise<User
   return user;
 }
 
-/** Authorizes the admin API with the shared admin token (constant-time compare). */
-export function requireAdmin(env: Env, header: string | null): string {
+/**
+ * Authorizes the admin API. Accepts either a signed-in admin session (`iss =
+ * defiles-admin`) or the legacy `ADMIN_TOKEN` secret, so existing automations keep
+ * working while the dashboard uses per-person logins.
+ */
+export async function requireAdmin(env: Env, header: string | null): Promise<string> {
   const provided = (header ?? "").replace(/^Bearer\s+/i, "");
-  if (!env.ADMIN_TOKEN || provided.length !== env.ADMIN_TOKEN.length) {
-    throw new HTTPException(401, { message: "admin_required" });
+  if (!provided) throw new HTTPException(401, { message: "admin_required" });
+
+  // 1. A signed-in admin session. Issuer check keeps customer tokens out.
+  const adminId = await verifyToken(provided, env.JWT_SECRET, "defiles-admin");
+  if (adminId) {
+    const row = await env.DB.prepare("SELECT email FROM admin_users WHERE id = ?")
+      .bind(adminId)
+      .first<{ email: string }>();
+    if (row) return row.email;
   }
-  let diff = 0;
-  for (let i = 0; i < provided.length; i++) diff |= provided.charCodeAt(i) ^ env.ADMIN_TOKEN.charCodeAt(i);
-  if (diff !== 0) throw new HTTPException(401, { message: "admin_required" });
-  return "admin";
+
+  // 2. The legacy shared token, for scripts and CI.
+  if (env.ADMIN_TOKEN && provided.length === env.ADMIN_TOKEN.length) {
+    let diff = 0;
+    for (let i = 0; i < provided.length; i++) diff |= provided.charCodeAt(i) ^ env.ADMIN_TOKEN.charCodeAt(i);
+    if (diff === 0) return "admin";
+  }
+  throw new HTTPException(401, { message: "admin_required" });
 }
 
 export function isPremium(user: UserRow, now = nowMs()): boolean {

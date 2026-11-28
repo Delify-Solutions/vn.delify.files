@@ -19,6 +19,21 @@ export interface Env {
   TELEGRAM_CLIENT_ID?: string;
   TELEGRAM_CLIENT_SECRET?: string;
   ASSETS?: Fetcher;
+  /** Cloudflare Email Routing send binding. Optional: admin reset mail degrades. */
+  EMAIL?: {
+    send(message: {
+      to: string;
+      from: string;
+      subject: string;
+      text?: string;
+      html?: string;
+      raw?: Response;
+    }): Promise<unknown>;
+  };
+  /** Verified sender on a zone with Email Routing enabled. */
+  MAIL_FROM?: string;
+  /** Bootstrap admin account created on first use (default contact@delify.vn). */
+  BOOTSTRAP_ADMIN_EMAIL?: string;
 }
 
 export interface UserRow {

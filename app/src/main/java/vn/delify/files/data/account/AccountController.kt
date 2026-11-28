@@ -96,6 +96,19 @@ object AccountController {
     private val _providers = MutableStateFlow<List<ProviderInfo>>(emptyList())
     val providers: StateFlow<List<ProviderInfo>> = _providers
 
+    /**
+     * Availability of the sign-in methods on the configured server: reachable at all,
+     * and which providers it actually enabled. The screen shows only what works.
+     */
+    data class ProviderStatus(
+        val loading: Boolean = false,
+        val reachable: Boolean? = null,
+        val error: String? = null,
+    )
+
+    private val _providerStatus = MutableStateFlow(ProviderStatus())
+    val providerStatus: StateFlow<ProviderStatus> = _providerStatus
+
     /** Server-decided plan; drives premium gating and ad visibility. */
     private val _plan = MutableStateFlow<AccountPlan?>(null)
     val plan: StateFlow<AccountPlan?> = _plan
@@ -957,14 +970,18 @@ object AccountController {
 
     private suspend fun loadProviders() {
         val client = api ?: SyncApiClient(store.baseUrl)
+        _providerStatus.value = ProviderStatus(loading = true, reachable = _providerStatus.value.reachable)
         val loaded = try {
             withContext(Dispatchers.IO) { client.providers() }
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Throwable) {
-            emptyList()
+        } catch (t: Throwable) {
+            _providerStatus.value = ProviderStatus(loading = false, reachable = false, error = humanizeError(t))
+            _providers.value = emptyList()
+            return
         }
         _providers.value = loaded.filter { it.id.isNotBlank() && it.authorizationEndpoint.isNotBlank() }
+        _providerStatus.value = ProviderStatus(loading = false, reachable = true)
     }
 
     private fun fail(message: String) {

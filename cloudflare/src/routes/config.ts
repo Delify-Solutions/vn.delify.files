@@ -34,7 +34,7 @@ export function registerConfigRoutes(app: App) {
   // ---------------------------------------------------------------- admin
 
   app.get("/admin/config", async (c) => {
-    requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const rows = await c.env.DB.prepare("SELECT key, value, updated_at FROM config WHERE key LIKE 'app:%' ORDER BY key").all<{
       key: string;
       value: string;
@@ -50,7 +50,7 @@ export function registerConfigRoutes(app: App) {
   });
 
   app.put("/admin/config/:key", async (c) => {
-    const actor = requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    const actor = await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const key = c.req.param("key").replace(/[^a-z0-9_.-]/gi, "");
     if (!key) throw new HTTPException(400, { message: "invalid_key" });
     const body = await readJson(c.req.raw);
@@ -66,7 +66,7 @@ export function registerConfigRoutes(app: App) {
   });
 
   app.delete("/admin/config/:key", async (c) => {
-    const actor = requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    const actor = await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const key = c.req.param("key").replace(/[^a-z0-9_.-]/gi, "");
     await c.env.DB.prepare("DELETE FROM config WHERE key = ?").bind(`app:${key}`).run();
     await audit(c.env, actor, "config.delete", key);
@@ -76,13 +76,13 @@ export function registerConfigRoutes(app: App) {
   // ------------------------------------------------------- products / ads
 
   app.get("/admin/products", async (c) => {
-    requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const rows = await c.env.DB.prepare("SELECT * FROM products ORDER BY sort_order ASC, price_vnd ASC").all();
     return c.json({ products: rows.results });
   });
 
   app.put("/admin/products/:id", async (c) => {
-    const actor = requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    const actor = await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const id = safeId(c.req.param("id"));
     const body = await readJson(c.req.raw);
     if (!id) throw new HTTPException(400, { message: "invalid_id" });
@@ -112,7 +112,7 @@ export function registerConfigRoutes(app: App) {
   });
 
   app.get("/admin/stats", async (c) => {
-    requireAdmin(c.env, c.req.header("Authorization") ?? null);
+    await await requireAdmin(c.env, c.req.header("Authorization") ?? null);
     const users = await c.env.DB.prepare(
       "SELECT COUNT(*) AS total, SUM(CASE WHEN plan = 'premium' THEN 1 ELSE 0 END) AS premium FROM users",
     ).first<{ total: number; premium: number }>();
