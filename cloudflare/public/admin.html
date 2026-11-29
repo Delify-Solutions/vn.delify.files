@@ -391,22 +391,87 @@
             <div class="alert mt-3 mb-0 hidden" id="tx-msg"></div>
           </section>
 
-          <!-- Config -->
+          <!-- Config: ads campaigns + feature flags -->
           <section data-page="config" class="hidden">
-            <h5 class="mb-4">Quảng cáo &amp; tính năng</h5>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+              <div>
+                <h5 class="mb-1">Quảng cáo &amp; tính năng</h5>
+                <p class="text-body-secondary small mb-0">Ảnh lưu trên R2, click đi qua <code>/ads/click</code> để đếm.</p>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary" id="reload-ads"><i class="icon-base ti tabler-refresh me-1"></i>Tải lại</button>
+                <button class="btn btn-primary" id="new-campaign"><i class="icon-base ti tabler-plus me-1"></i>Chiến dịch mới</button>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <div class="card h-100"><div class="card-body">
+                  <span class="text-body-secondary small">Tổng hiển thị</span>
+                  <h4 class="mb-0 mt-1" id="ads-impressions">0</h4>
+                </div></div>
+              </div>
+              <div class="col-md-4">
+                <div class="card h-100"><div class="card-body">
+                  <span class="text-body-secondary small">Tổng click</span>
+                  <h4 class="mb-0 mt-1" id="ads-clicks">0</h4>
+                </div></div>
+              </div>
+              <div class="col-md-4">
+                <div class="card h-100"><div class="card-body">
+                  <span class="text-body-secondary small">CTR</span>
+                  <h4 class="mb-0 mt-1" id="ads-ctr">—</h4>
+                </div></div>
+              </div>
+            </div>
+
+            <div class="card mb-4">
+              <div class="table-responsive">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>Chiến dịch</th>
+                      <th>Vị trí</th>
+                      <th>Loại</th>
+                      <th class="text-end">Hiển thị</th>
+                      <th class="text-end">Click</th>
+                      <th class="text-end">CTR</th>
+                      <th>Bật</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="campaigns"></tbody>
+                </table>
+              </div>
+            </div>
+
             <div class="card">
+              <div class="card-header"><h6 class="mb-0">Cờ tính năng</h6></div>
               <div class="card-body">
-                <div class="row g-3">
-                  <div class="col-md-6"><label class="form-label">Banner trang Tệp (JSON)</label><textarea class="form-control mono" id="ads-banner" rows="6"></textarea></div>
-                  <div class="col-md-6"><label class="form-label">Quảng cáo trong danh sách (JSON)</label><textarea class="form-control mono" id="ads-list" rows="6"></textarea></div>
-                  <div class="col-12"><label class="form-label">Cờ tính năng (JSON)</label><textarea class="form-control mono" id="features" rows="4"></textarea></div>
+                <div class="row g-3 align-items-end">
+                  <div class="col-md-4">
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" id="f-web">
+                      <label class="form-check-label" for="f-web">Bản web</label>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" id="f-shared">
+                      <label class="form-check-label" for="f-shared">Thư mục chia sẻ</label>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Premium tối thiểu (ngày)</label>
+                    <input class="form-control" type="number" id="f-days" min="0" max="3650">
+                  </div>
                 </div>
-                <div class="d-flex gap-2 mt-4">
-                  <button class="btn btn-primary" id="save-config">Lưu cấu hình</button>
-                  <button class="btn btn-outline-secondary" id="reload-config">Tải lại</button>
-                </div>
-                <div class="alert mt-3 mb-0 hidden" id="config-msg"></div>
-                <p class="small text-body-secondary mt-4 mb-0">App đọc <code>GET /config</code> mỗi lần mở, nên đổi vị trí quảng cáo không cần phát hành bản mới.</p>
+                <button class="btn btn-primary mt-4" id="save-features">Lưu cờ tính năng</button>
+                <div class="alert mt-3 mb-0 hidden" id="features-msg"></div>
+                <p class="small text-body-secondary mt-4 mb-0">
+                  App đọc <code>GET /config</code> mỗi lần mở. Hai khoá <code>ads.home_banner</code> /
+                  <code>ads.file_list</code> cũ vẫn được giữ nguyên cho bản cũ; bản mới lấy quảng cáo từ danh sách chiến dịch ở trên.
+                </p>
               </div>
             </div>
           </section>
@@ -469,6 +534,97 @@
             </div>
           </div>
         </footer>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="campaign-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="campaign-modal-title">Chiến dịch mới</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Mã chiến dịch</label>
+            <input class="form-control mono" id="c-id" placeholder="tu-dong-tu-tieu-de">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Vị trí</label>
+            <select class="form-select" id="c-placement">
+              <option value="home_banner">Banner trang Tệp</option>
+              <option value="file_list">Danh sách tệp</option>
+              <option value="settings">Cài đặt</option>
+              <option value="pre_unlock">Trước khi mở khoá</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Loại</label>
+            <select class="form-select" id="c-kind">
+              <option value="image">Ảnh tự phục vụ (R2)</option>
+              <option value="network">Mạng bên thứ ba</option>
+            </select>
+          </div>
+
+          <div class="col-12" id="c-image-block">
+            <label class="form-label">Ảnh (≤ 2 MB, PNG/JPEG/WebP)</label>
+            <input class="form-control" type="file" id="c-image" accept="image/png,image/jpeg,image/webp">
+            <input type="hidden" id="c-image-key">
+            <img id="c-image-preview" class="rounded mt-2 hidden" style="max-height:140px" alt="">
+          </div>
+
+          <div class="col-md-6 hidden" id="c-network-block">
+            <label class="form-label">Mạng</label>
+            <select class="form-select" id="c-network">
+              <option value="google">Google Ads</option>
+              <option value="shopee">Shopee</option>
+              <option value="custom">Tuỳ chỉnh</option>
+            </select>
+          </div>
+          <div class="col-md-6 hidden" id="c-unit-block">
+            <label class="form-label">Unit id / affiliate id</label>
+            <input class="form-control mono" id="c-unit" placeholder="ca-pub-… hoặc mã đơn Shopee">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Tiêu đề</label>
+            <input class="form-control" id="c-title" maxlength="120">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Mô tả ngắn</label>
+            <input class="form-control" id="c-body" maxlength="400">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Link click</label>
+            <input class="form-control mono" id="c-click" placeholder="https://…">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Trọng số</label>
+            <input class="form-control" type="number" id="c-weight" min="0" value="100">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Bắt đầu</label>
+            <input class="form-control" type="datetime-local" id="c-starts">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Kết thúc</label>
+            <input class="form-control" type="datetime-local" id="c-ends">
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="c-active" checked>
+              <label class="form-check-label" for="c-active">Đang bật</label>
+            </div>
+          </div>
+        </div>
+        <div class="alert mt-3 mb-0 hidden" id="c-msg"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button>
+        <button class="btn btn-primary" id="save-campaign">Lưu chiến dịch</button>
       </div>
     </div>
   </div>
@@ -976,35 +1132,271 @@ async function resolveTx(transactionId, action, orderId) {
 
 $('refresh-tx').addEventListener('click', () => loadTransactions().catch((e) => toast('danger', e.message)));
 
-/* --------------------------------------------------------------- config */
+/* ------------------------------------------------------------ ads + flags */
 
-async function loadConfig() {
-  const { config } = await call('/admin/config');
-  const byKey = Object.fromEntries(config.map((entry) => [entry.key, entry.value]));
-  $('ads-banner').value = JSON.stringify(byKey['ads.home_banner'] ?? {}, null, 2);
-  $('ads-list').value = JSON.stringify(byKey['ads.file_list'] ?? {}, null, 2);
-  $('features').value = JSON.stringify(byKey['features'] ?? {}, null, 2);
+const PLACEMENT_LABELS = {
+  home_banner: 'Banner trang Tệp',
+  file_list: 'Danh sách tệp',
+  settings: 'Cài đặt',
+  pre_unlock: 'Trước khi mở khoá',
+};
+const NETWORK_LABELS = { google: 'Google Ads', shopee: 'Shopee', custom: 'Tuỳ chỉnh' };
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[ch]));
+
+const ctr = (clicks, impressions) => (impressions > 0 ? `${((clicks / impressions) * 100).toFixed(1)}%` : '—');
+const numText = (value) => Number(value || 0).toLocaleString('vi-VN');
+
+function toLocalInput(ms) {
+  if (!ms) return '';
+  const date = new Date(ms);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-$('save-config').addEventListener('click', async () => {
+function fromLocalInput(value) {
+  return value ? new Date(value).getTime() : undefined;
+}
+
+function slugify(value) {
+  return String(value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+}
+
+function adError(code) {
+  const messages = {
+    creative_required: 'Chiến dịch ảnh cần ảnh: chọn tệp mới hoặc giữ ảnh hiện tại.',
+    unit_id_required: 'Nhập unit id / affiliate id cho mạng đã chọn.',
+    image_too_large: 'Ảnh vượt quá 2 MB.',
+    unsupported_image_type: 'Chỉ nhận PNG, JPEG hoặc WebP.',
+    unknown_placement: 'Vị trí không hợp lệ.',
+    unknown_network: 'Mạng không hợp lệ.',
+    invalid_id: 'Mã chiến dịch chỉ gồm chữ, số, dấu - và _.',
+    campaign_not_found: 'Chiến dịch không còn tồn tại.',
+  };
+  return messages[code] ?? code;
+}
+
+function readAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error ?? new Error('read_failed'));
+    reader.readAsDataURL(file);
+  });
+}
+
+let adsCampaigns = [];
+let editingCampaign = null;
+
+async function loadConfig() {
+  const [ads, stats] = await Promise.all([call('/admin/ads'), call('/admin/ads/stats')]);
+  adsCampaigns = ads.campaigns ?? [];
+
+  const totals = stats.totals ?? { impressions: 0, clicks: 0 };
+  $('ads-impressions').textContent = numText(totals.impressions);
+  $('ads-clicks').textContent = numText(totals.clicks);
+  $('ads-ctr').textContent = ctr(totals.clicks, totals.impressions);
+
+  $('campaigns').innerHTML = adsCampaigns.map((campaign) => {
+    const schedule = campaign.startsAt || campaign.endsAt
+      ? `${campaign.startsAt ? when(campaign.startsAt) : '…'} → ${campaign.endsAt ? when(campaign.endsAt) : '…'}`
+      : 'Chạy liên tục';
+    const kind = campaign.kind === 'network'
+      ? `<span class="badge bg-label-info">${esc(NETWORK_LABELS[campaign.network] ?? campaign.network ?? '')}</span>
+         <div class="small text-body-secondary mono">${esc(campaign.unitId ?? '')}</div>`
+      : '<span class="badge bg-label-success">Ảnh R2</span>';
+    return `
+      <tr>
+        <td>
+          <div class="fw-medium">${esc(campaign.title) || '<span class="text-body-secondary">(chưa đặt tên)</span>'}</div>
+          <div class="small text-body-secondary">${esc(campaign.body)}</div>
+          <div class="small text-body-secondary">${schedule}</div>
+        </td>
+        <td><span class="badge bg-label-primary">${esc(PLACEMENT_LABELS[campaign.placement] ?? campaign.placement)}</span></td>
+        <td>${kind}</td>
+        <td class="text-end">${numText(campaign.impressions)}</td>
+        <td class="text-end">${numText(campaign.clicks)}</td>
+        <td class="text-end">${ctr(campaign.clicks, campaign.impressions)}</td>
+        <td>
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" data-active="${esc(campaign.id)}" ${campaign.isActive ? 'checked' : ''}>
+          </div>
+        </td>
+        <td class="text-end text-nowrap">
+          <button class="btn btn-sm btn-outline-primary me-1" data-edit="${esc(campaign.id)}">Sửa</button>
+          <button class="btn btn-sm btn-outline-danger" data-delete="${esc(campaign.id)}">Xoá</button>
+        </td>
+      </tr>`;
+  }).join('') || '<tr><td colspan="8" class="text-body-secondary py-4 text-center">Chưa có chiến dịch. Bấm “Chiến dịch mới” để tạo.</td></tr>';
+
+  document.querySelectorAll('[data-edit]').forEach((button) => {
+    button.addEventListener('click', () => openCampaign(adsCampaigns.find((c) => c.id === button.dataset.edit)));
+  });
+  document.querySelectorAll('[data-delete]').forEach((button) => {
+    button.addEventListener('click', () => deleteCampaign(button.dataset.delete));
+  });
+  document.querySelectorAll('[data-active]').forEach((input) => {
+    input.addEventListener('change', () => setCampaignActive(input.dataset.active, input.checked, input));
+  });
+
+  await loadFeatures();
+}
+
+function syncKindFields() {
+  const network = $('c-kind').value === 'network';
+  $('c-image-block').classList.toggle('hidden', network);
+  $('c-network-block').classList.toggle('hidden', !network);
+  $('c-unit-block').classList.toggle('hidden', !network);
+}
+
+function openCampaign(campaign) {
+  editingCampaign = campaign ?? null;
+  $('campaign-modal-title').textContent = campaign ? 'Sửa chiến dịch' : 'Chiến dịch mới';
+  $('c-id').value = campaign?.id ?? '';
+  $('c-id').disabled = Boolean(campaign);
+  $('c-placement').value = campaign?.placement ?? 'home_banner';
+  $('c-kind').value = campaign?.kind ?? 'image';
+  $('c-network').value = campaign?.network ?? 'google';
+  $('c-unit').value = campaign?.unitId ?? '';
+  $('c-title').value = campaign?.title ?? '';
+  $('c-body').value = campaign?.body ?? '';
+  $('c-click').value = campaign?.clickUrl ?? '';
+  $('c-weight').value = campaign?.weight ?? 100;
+  $('c-active').checked = campaign ? campaign.isActive : true;
+  $('c-starts').value = toLocalInput(campaign?.startsAt);
+  $('c-ends').value = toLocalInput(campaign?.endsAt);
+  $('c-image').value = '';
+  $('c-image-key').value = campaign?.imageUrl ? campaign.imageUrl.replace('/ads/img/', '') : '';
+  const preview = $('c-image-preview');
+  preview.src = campaign?.imageUrl ?? '';
+  preview.classList.toggle('hidden', !campaign?.imageUrl);
+  hide($('c-msg'));
+  syncKindFields();
+  bootstrap.Modal.getOrCreateInstance($('campaign-modal')).show();
+}
+
+async function setCampaignActive(id, active, input) {
   try {
-    for (const [key, element] of [
-      ['ads.home_banner', $('ads-banner')],
-      ['ads.file_list', $('ads-list')],
-      ['features', $('features')],
-    ]) {
-      await call(`/admin/config/${key}`, {
-        method: 'PUT',
-        body: JSON.stringify({ value: JSON.parse(element.value || '{}') }),
-      });
-    }
-    show($('config-msg'), 'success', 'Đã lưu cấu hình.');
+    await call(`/admin/ads/${id}/active`, { method: 'POST', body: JSON.stringify({ active }) });
+    toast('success', active ? 'Đã bật chiến dịch.' : 'Đã tắt chiến dịch.');
   } catch (error) {
-    show($('config-msg'), 'danger', error.message);
+    input.checked = !active;
+    toast('danger', adError(error.message));
+  }
+}
+
+async function deleteCampaign(id) {
+  const campaign = adsCampaigns.find((c) => c.id === id);
+  if (!confirm(`Xoá chiến dịch “${campaign?.title || id}”? Ảnh trên R2 cũng bị xoá.`)) return;
+  try {
+    await call(`/admin/ads/${id}`, { method: 'DELETE' });
+    toast('success', 'Đã xoá chiến dịch.');
+    await loadConfig();
+  } catch (error) {
+    toast('danger', adError(error.message));
+  }
+}
+
+$('c-kind').addEventListener('change', syncKindFields);
+$('c-image').addEventListener('change', () => {
+  const file = $('c-image').files?.[0];
+  const preview = $('c-image-preview');
+  if (!file) {
+    preview.classList.add('hidden');
+    return;
+  }
+  preview.src = URL.createObjectURL(file);
+  preview.classList.remove('hidden');
+});
+
+$('new-campaign').addEventListener('click', () => openCampaign(null));
+$('reload-ads').addEventListener('click', () => loadConfig().catch((e) => toast('danger', e.message)));
+
+$('save-campaign').addEventListener('click', async () => {
+  const title = $('c-title').value.trim();
+  const id = editingCampaign?.id ?? (slugify($('c-id').value || title) || `ad-${Date.now()}`);
+  const kind = $('c-kind').value;
+  const payload = {
+    placement: $('c-placement').value,
+    kind,
+    title,
+    body: $('c-body').value.trim(),
+    clickUrl: $('c-click').value.trim(),
+    weight: Number($('c-weight').value || 0),
+    isActive: $('c-active').checked,
+  };
+  if (kind === 'network') {
+    payload.network = $('c-network').value;
+    payload.unitId = $('c-unit').value.trim();
+  } else if ($('c-image-key').value) {
+    payload.imageKey = $('c-image-key').value;
+  }
+  const startsAt = fromLocalInput($('c-starts').value);
+  const endsAt = fromLocalInput($('c-ends').value);
+  if (startsAt !== undefined) payload.startsAt = startsAt;
+  if (endsAt !== undefined) payload.endsAt = endsAt;
+
+  const file = $('c-image').files?.[0];
+  if (file) {
+    if (file.size > 2 * 1024 * 1024) {
+      show($('c-msg'), 'danger', adError('image_too_large'));
+      return;
+    }
+    payload.imageBase64 = await readAsDataUrl(file);
+    payload.imageType = file.type;
+  }
+
+  if (id !== editingCampaign?.id && adsCampaigns.some((c) => c.id === id)) {
+    show($('c-msg'), 'danger', 'Mã chiến dịch đã tồn tại, chọn mã khác.');
+    return;
+  }
+
+  try {
+    $('save-campaign').disabled = true;
+    await call(`/admin/ads/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+    bootstrap.Modal.getOrCreateInstance($('campaign-modal')).hide();
+    toast('success', editingCampaign ? 'Đã lưu chiến dịch.' : 'Đã tạo chiến dịch.');
+    await loadConfig();
+  } catch (error) {
+    show($('c-msg'), 'danger', adError(error.message));
+  } finally {
+    $('save-campaign').disabled = false;
   }
 });
 
-$('reload-config').addEventListener('click', () => loadConfig().catch((e) => toast('danger', e.message)));
+async function loadFeatures() {
+  const { config } = await call('/admin/config');
+  const features = config.find((entry) => entry.key === 'features')?.value ?? {};
+  $('f-web').checked = features.webApp !== false;
+  $('f-shared').checked = features.sharedFolders !== false;
+  $('f-days').value = Number(features.minPremiumDays ?? 30);
+}
+
+$('save-features').addEventListener('click', async () => {
+  try {
+    await call('/admin/config/features', {
+      method: 'PUT',
+      body: JSON.stringify({
+        value: {
+          webApp: $('f-web').checked,
+          sharedFolders: $('f-shared').checked,
+          minPremiumDays: Number($('f-days').value || 0),
+        },
+      }),
+    });
+    show($('features-msg'), 'success', 'Đã lưu cờ tính năng.');
+  } catch (error) {
+    show($('features-msg'), 'danger', error.message);
+  }
+});
 
 /* -------------------------------------------------------------- accounts */
 

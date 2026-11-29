@@ -25,6 +25,9 @@
 - Self-serve campaigns: image creatives stored in R2, click-through URLs, weighted
   rotation per placement, third-party network tags, impression/click counters and a
   daily rollup with an admin stats endpoint.
+- Admin page **Quảng cáo & tính năng** is a real editor now: campaign table with
+  impressions/clicks/CTR, create/edit modal with R2 image upload, schedule, weight and
+  on/off switch, plus the feature flags as switches instead of JSON textareas.
 
 ## 0.5.3
 
