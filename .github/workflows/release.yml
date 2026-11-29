@@ -132,6 +132,11 @@ jobs:
         shell: bash
         run: ./gradlew --no-daemon :desktop:packageDistributionForCurrentOS -PdesktopTargets=${{ matrix.targets }}
 
+      - name: Show MSI packaging log
+        if: failure() && runner.os == 'Windows'
+        shell: pwsh
+        run: Get-ChildItem -Recurse desktop/build/compose/logs | ForEach-Object { "== $($_.FullName)"; Get-Content -Raw $_.FullName }
+
       - name: Sign the macOS app
         if: runner.os == 'macOS' && env.MAC_CERT_B64 != ''
         env:
