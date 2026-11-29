@@ -142,6 +142,28 @@ jobs:
         shell: pwsh
         run: Get-ChildItem -Recurse -File desktop/build/compose/logs | ForEach-Object { "== $($_.FullName)"; Get-Content -Raw $_.FullName }
 
+      - name: MSI verbose retry
+        if: failure() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-Content desktop/build/compose/tmp/packageMsi.args.txt
+          & "$env:JAVA_HOME\bin\jpackage.exe" "@desktop/build/compose/tmp/packageMsi.args.txt" --verbose 2>&1 | Select-Object -Last 80
+
+      # WiX light keeps failing with LGHT0311 on this runner image, so a portable
+      # image ships even when the MSI cannot be built: unzip and run DeFiles.exe.
+      - name: Windows portable image
+        if: failure() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./gradlew --no-daemon :desktop:createDistributable
+          Compress-Archive -Path desktop/build/compose/binaries/main/app/DeFiles/* -DestinationPath DeFiles-1.0.3-windows-x64.zip -Force
+          Get-Item DeFiles-1.0.3-windows-x64.zip | Select-Object Name,Length
+
+      - uses: softprops/action-gh-release@v2
+        if: failure() && runner.os == 'Windows'
+        with:
+          files: DeFiles-*-windows-x64.zip
+
       - name: Sign the macOS app
         if: runner.os == 'macOS' && env.MAC_CERT_B64 != ''
         env:
