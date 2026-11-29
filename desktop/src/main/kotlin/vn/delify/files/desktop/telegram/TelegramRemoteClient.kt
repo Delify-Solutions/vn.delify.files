@@ -5,6 +5,7 @@ import vn.delify.files.data.Connection
 import vn.delify.files.data.RemoteEntry
 import vn.delify.files.data.RemoteListing
 import vn.delify.files.data.remote.RemoteClient
+import vn.delify.files.data.remote.RemotePage
 import vn.delify.files.data.remote.RemoteException
 import vn.delify.files.util.mimeTypeFor
 import java.io.File
@@ -23,8 +24,18 @@ class TelegramRemoteClient(override val connection: Connection) : RemoteClient {
     }
 
     override fun list(prefix: String): RemoteListing {
+        val page = listPage(prefix, null, PAGE_SIZE)
+        return RemoteListing(page.entries, truncated = page.hasMore)
+    }
+
+    /**
+     * One page of Saved Messages, newest first. [cursor] is the oldest message id already
+     * shown; paging avoids pulling the whole history into memory on open.
+     */
+    override fun listPage(prefix: String, cursor: String?, limit: Int): RemotePage {
         requireReady()
-        val messages = runBlocking { TdSession.history(100) }
+        val before = cursor?.toLongOrNull() ?: 0L
+        val messages = runBlocking { TdSession.historyBefore(before, limit) }
         val entries = messages.mapNotNull { message ->
             val ref = messageFile(message) ?: return@mapNotNull null
             val safeName = ref.name.replace("/", "_").ifBlank { "telegram_${ref.messageId}" }
@@ -36,7 +47,11 @@ class TelegramRemoteClient(override val connection: Connection) : RemoteClient {
                 lastModified = message.optLong("date", 0L) * 1000L,
             )
         }
-        return RemoteListing(entries)
+        val oldest = messages.minOfOrNull { message ->
+            message.optString("id").toLongOrNull() ?: message.optLong("id", 0L)
+        } ?: 0L
+        val next = if (messages.size >= limit && oldest > 0L) oldest.toString() else null
+        return RemotePage(entries, next)
     }
 
     override fun head(key: String): Long {
@@ -149,6 +164,10 @@ class TelegramRemoteClient(override val connection: Connection) : RemoteClient {
     }
 
     override fun close() = Unit
+
+    private companion object {
+        const val PAGE_SIZE = 100
+    }
 
     private data class KeyParts(
         val messageId: Long,

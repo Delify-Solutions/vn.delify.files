@@ -15,7 +15,10 @@
 - TDLib 1.8.71 ships inside the app (`libtdjson.dylib` + OpenSSL relinked to `@rpath`,
   extracted and loaded with JNA). Storage = Saved Messages, same as Android: phone →
   code → 2FA, session kept on disk, upload/download/delete via the shared `RemoteClient`.
-- Windows packaging still needs `tdjson.dll` (Phase B).
+- Windows x64 ships too: `tdjson.dll` + `libcrypto/libssl/libz` are extracted together and
+  found via `SetDllDirectoryW`. Requires the MSVC 2015–2022 runtime.
+- Saved Messages pages through **Tải thêm** (100 messages per request) instead of showing
+  only the newest 100.
 
 ### Accounts
 

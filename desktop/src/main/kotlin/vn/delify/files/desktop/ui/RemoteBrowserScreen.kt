@@ -112,6 +112,8 @@ private sealed interface RemoteDialog {
     data class Delete(val entry: RemoteEntry) : RemoteDialog
 }
 
+private const val PAGE_SIZE = 100
+
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun RemoteBrowserScreen(
@@ -123,6 +125,8 @@ fun RemoteBrowserScreen(
     var clientError by remember(connection.id) { mutableStateOf<String?>(null) }
     var prefix by remember(connection.id) { mutableStateOf("") }
     var entries by remember(connection.id) { mutableStateOf<List<RemoteEntry>>(emptyList()) }
+    var nextCursor by remember(connection.id) { mutableStateOf<String?>(null) }
+    var loadingMore by remember(connection.id) { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var listingError by remember { mutableStateOf<String?>(null) }
     var refreshKey by remember { mutableIntStateOf(0) }
@@ -149,23 +153,59 @@ fun RemoteBrowserScreen(
         onDispose { runCatching { client?.close() } }
     }
 
+    fun sortEntries(items: List<RemoteEntry>) = items.sortedWith(
+        compareBy<RemoteEntry>({ !it.isDir }, { it.name.lowercase(Locale.getDefault()) }),
+    )
+
     LaunchedEffect(client, prefix, refreshKey) {
         val active = client ?: return@LaunchedEffect
         loading = true
         listingError = null
+        nextCursor = null
         val result = withContext(Dispatchers.IO) {
-            runCatching { active.list(prefix) }
+            runCatching {
+                val page = active.listPage(prefix, null, PAGE_SIZE)
+                if (page != null) page else {
+                    val listing = active.list(prefix)
+                    vn.delify.files.data.remote.RemotePage(listing.entries)
+                }
+            }
         }
-        result.onSuccess { listing ->
-            entries = listing.entries.sortedWith(
-                compareBy<RemoteEntry>({ !it.isDir }, { it.name.lowercase(Locale.getDefault()) }),
-            )
+        result.onSuccess { page ->
+            entries = sortEntries(page.entries)
+            nextCursor = page.nextCursor
         }
         result.onFailure {
             entries = emptyList()
+            nextCursor = null
             listingError = humanizeError(it)
         }
         loading = false
+    }
+
+    fun loadMore() {
+        val active = client ?: return
+        val cursor = nextCursor ?: return
+        if (loadingMore) return
+        scope.launch {
+            loadingMore = true
+            val result = withContext(Dispatchers.IO) {
+                runCatching { active.listPage(prefix, cursor, PAGE_SIZE) }
+            }
+            result.onSuccess { page ->
+                if (page == null) {
+                    nextCursor = null
+                } else {
+                    val known = entries.mapTo(HashSet()) { it.key }
+                    val appended = page.entries.filterNot { it.key in known }
+                    entries = sortEntries(entries + appended)
+                    nextCursor = page.nextCursor
+                }
+            }.onFailure {
+                TransferCenter.notifyError("Không tải thêm được: ${humanizeError(it)}")
+            }
+            loadingMore = false
+        }
     }
 
     fun refresh() {
@@ -600,12 +640,25 @@ fun RemoteBrowserScreen(
                     }
                     item {
                         Spacer(Modifier.height(6.dp))
-                        Row(Modifier.fillMaxWidth().padding(start = 24.dp, bottom = 14.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Text(
                                 "${entries.count { it.isDir }} thư mục · ${entries.count { !it.isDir }} tệp",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
                             )
+                            if (nextCursor != null) {
+                                if (loadingMore) {
+                                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    Spacer(Modifier.width(8.dp))
+                                }
+                                OutlinedButton(onClick = { loadMore() }, enabled = !loadingMore) {
+                                    Text("Tải thêm")
+                                }
+                            }
                         }
                     }
                 }

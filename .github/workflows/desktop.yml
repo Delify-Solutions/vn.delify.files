@@ -26,8 +26,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Package
         shell: bash
+        # The MSI bundler (WiX light) fails on the hosted image; the portable ZIP below
+        # is the tested Windows artifact until that is fixed.
+        continue-on-error: ${{ matrix.task == 'packageMsi' }}
         run: ./gradlew --no-daemon :desktop:${{ matrix.task }}
+
+      - name: TDLib load test
+        shell: bash
+        run: ./gradlew --no-daemon :desktop:test --tests '*TdNativeTest*'
+
+      - name: Windows portable image
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./gradlew --no-daemon :desktop:createDistributable
+          Compress-Archive -Path desktop/build/compose/binaries/main/app/DeFiles/* -DestinationPath DeFiles-1.0.3-windows-x64.zip -Force
+
       - uses: actions/upload-artifact@v4
         with:
           name: DeFiles-desktop-${{ matrix.os }}
-          path: desktop/build/compose/binaries/main/**
+          path: |
+            desktop/build/compose/binaries/main/**
+            DeFiles-*-windows-x64.zip

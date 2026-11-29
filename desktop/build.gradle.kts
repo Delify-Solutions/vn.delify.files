@@ -56,7 +56,16 @@ val generateTelegramApi = tasks.register("generateTelegramApi") {
     }
 }
 sourceSets.main { resources.srcDir(telegramResourceDir) }
-tasks.named("processResources") { dependsOn(generateTelegramApi) }
+tasks.named<ProcessResources>("processResources") {
+    dependsOn(generateTelegramApi)
+    // Ship only the TDLib build for the OS being packaged; the other one is dead weight.
+    if (!System.getProperty("os.name").lowercase().contains("mac")) {
+        exclude("native/macos-arm64/**")
+    }
+    if (!System.getProperty("os.name").lowercase().contains("win")) {
+        exclude("native/windows-x64/**")
+    }
+}
 
 compose.desktop {
     application {

@@ -323,25 +323,38 @@ object TdSession {
             message.contains("CHAT_NOT_FOUND", ignoreCase = true)
     }
 
-    suspend fun history(limit: Int = 100): List<JSONObject> = try {
-        historyOnce(chatId(), limit)
+    suspend fun history(limit: Int = 100): List<JSONObject> = historyBefore(0L, limit)
+
+    /**
+     * Newest-first page ending before [beforeMessageId] (0 = newest). TDLib returns messages
+     * starting at `from_message_id`, so the request starts one id earlier and the duplicate
+     * is filtered out.
+     */
+    suspend fun historyBefore(beforeMessageId: Long, limit: Int): List<JSONObject> = try {
+        pageOnce(chatId(), beforeMessageId, limit)
     } catch (e: Throwable) {
         if (!isChatNotFound(e)) throw e
         savedChatId = null
-        historyOnce(chatId(), limit)
+        pageOnce(chatId(), beforeMessageId, limit)
     }
 
-    private suspend fun historyOnce(chat: Long, limit: Int): List<JSONObject> {
+    private suspend fun pageOnce(chat: Long, beforeMessageId: Long, limit: Int): List<JSONObject> {
+        val from = if (beforeMessageId > 0) beforeMessageId - 1 else 0L
         val response = request(
             t("getChatHistory")
                 .put("chat_id", chat)
-                .put("from_message_id", 0L)
+                .put("from_message_id", from)
                 .put("offset", 0)
                 .put("limit", limit)
                 .put("only_local", false),
         )
         val arr = response.optJSONArray("messages") ?: return emptyList()
-        return (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }
+        return (0 until arr.length())
+            .mapNotNull { arr.optJSONObject(it) }
+            .filter { message ->
+                val id = message.optString("id").toLongOrNull() ?: message.optLong("id", 0L)
+                beforeMessageId == 0L || id < beforeMessageId
+            }
     }
 
     suspend fun getMessage(messageId: Long): JSONObject? = runCatching {

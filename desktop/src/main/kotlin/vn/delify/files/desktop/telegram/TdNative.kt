@@ -3,16 +3,17 @@ package vn.delify.files.desktop.telegram
 import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.Pointer
+import com.sun.jna.win32.W32APIOptions
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
 /**
- * JNA bridge to TDLib's C JSON API (`libtdjson`).
+ * JNA bridge to TDLib's C JSON API (`tdjson`).
  *
- * TDLib is not on Maven Central, so the shared library ships inside the app; it is extracted
- * next to its OpenSSL dependencies on first use and loaded from that directory. `@loader_path`
- * rpaths mean the three files must stay together.
+ * TDLib is not on Maven Central, so the shared library ships inside the app together with
+ * the DLLs/dylibs it depends on (OpenSSL, zlib). The files are extracted together on first
+ * use; macOS resolves them through `@loader_path` rpaths, Windows through `SetDllDirectoryW`.
  */
 internal interface TdJsonLibrary : Library {
     fun td_json_client_create(): Pointer?
@@ -22,8 +23,32 @@ internal interface TdJsonLibrary : Library {
     fun td_json_client_destroy(client: Pointer?)
 }
 
+internal interface WinKernel32 : Library {
+    fun SetDllDirectoryW(path: String): Boolean
+}
+
 object TdNative {
     const val VERSION = "1.8.71"
+
+    private val osName = System.getProperty("os.name").orEmpty().lowercase()
+    private val osArch = System.getProperty("os.arch").orEmpty().lowercase()
+    private val isMac = osName.contains("mac")
+    private val isWindows = osName.contains("win")
+
+    /** True when natives for this OS/arch are packaged. */
+    val isSupportedPlatform: Boolean = when {
+        isMac -> osArch == "aarch64" || osArch == "arm64"
+        isWindows -> osArch.contains("64") || osArch == "amd64" || osArch == "x86_64"
+        else -> false
+    }
+
+    private val platformDir: String = if (isMac) "macos-arm64" else "windows-x64"
+    private val primaryLibrary: String = if (isMac) "libtdjson.dylib" else "tdjson.dll"
+    private val nativeFiles: List<String> = if (isMac) {
+        listOf("libtdjson.dylib", "libssl.3.dylib", "libcrypto.3.dylib")
+    } else {
+        listOf("tdjson.dll", "libcrypto-3-x64.dll", "libssl-3-x64.dll", "libz.dll")
+    }
 
     private val lock = Any()
     @Volatile
@@ -47,32 +72,36 @@ object TdNative {
     }
 
     private fun loadLocked(): TdJsonLibrary {
+        check(isSupportedPlatform) {
+            "Telegram desktop hiện hỗ trợ macOS Apple Silicon và Windows x64 (máy này: $osName/$osArch)."
+        }
         val dir = extract()
-        return Native.load(File(dir, "libtdjson.dylib").absolutePath, TdJsonLibrary::class.java)
+        if (isWindows) {
+            // Dependent DLLs are resolved from the library's directory, not the app's.
+            runCatching {
+                Native.load("kernel32", WinKernel32::class.java, W32APIOptions.DEFAULT_OPTIONS)
+                    .SetDllDirectoryW(dir.absolutePath)
+            }
+        }
+        return Native.load(File(dir, primaryLibrary).absolutePath, TdJsonLibrary::class.java)
     }
 
     /**
-     * Copies the bundled natives out of the jar once per version. macOS refuses to dlopen a
-     * library from a jar, so a stable temp directory is used; files keep their ad-hoc signature.
+     * Copies the bundled natives out of the jar once per version. Neither macOS nor Windows
+     * loads shared libraries from inside a jar, so a stable temp directory is used; files keep
+     * their ad-hoc signature.
      */
     private fun extract(): File {
-        val os = System.getProperty("os.name").orEmpty().lowercase()
-        val arch = System.getProperty("os.arch").orEmpty().lowercase()
-        require(os.contains("mac")) { "Telegram trên desktop hiện hỗ trợ macOS." }
-        require(arch == "aarch64" || arch == "arm64") { "Bản TDLib đóng gói là arm64 (Apple Silicon)." }
-
-        val target = File(System.getProperty("java.io.tmpdir"), "defiles-tdlib-$VERSION")
+        val target = File(System.getProperty("java.io.tmpdir"), "defiles-tdlib-$VERSION/$platformDir")
         if (!target.isDirectory && !target.mkdirs()) error("Không tạo được thư mục TDLib: $target")
-        for (name in NATIVE_FILES) {
+        for (name in nativeFiles) {
             val dest = File(target, name)
             if (dest.isFile && dest.length() > 0L) continue
-            val stream = TdNative::class.java.getResourceAsStream("/native/macos-arm64/$name")
-                ?: error("Gói cài thiếu $name")
+            val stream = TdNative::class.java.getResourceAsStream("/native/$platformDir/$name")
+                ?: error("Gói cài thiếu $name cho $platformDir")
             stream.use { input -> Files.copy(input, dest.toPath(), StandardCopyOption.REPLACE_EXISTING) }
             dest.setExecutable(true, false)
         }
         return target
     }
-
-    private val NATIVE_FILES = listOf("libtdjson.dylib", "libssl.3.dylib", "libcrypto.3.dylib")
 }

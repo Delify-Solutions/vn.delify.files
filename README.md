@@ -114,9 +114,11 @@ Admins manage products, prices, redeem codes, ad units and feature flags at
   encrypted vault sync. APK: `DeFiles-0.3.1-debug.apk`.
 - Desktop macOS/Windows: local files, ZIP, S3, WebDAV, encrypted remote files,
   accounts + encrypted vault sync (`.dmg` built; `.msi` via Windows CI).
-  Telegram storage (Saved Messages) is available on **macOS Apple Silicon**: the app
-  bundles TDLib 1.8.71 (`libtdjson` + OpenSSL, relinked to `@rpath`) and calls it through
-  JNA, so the login flow is phone → code → 2FA like the Android build. Windows needs the
-  `tdjson.dll` build and is not packaged yet.
+  Telegram storage (Saved Messages) is available on **macOS Apple Silicon and Windows
+  x64**: the app bundles TDLib 1.8.71 (`libtdjson`/`tdjson.dll` + OpenSSL, zlib) and calls
+  it through JNA, so the login flow is phone → code → 2FA like the Android build. Windows
+  needs the Microsoft Visual C++ 2015–2022 runtime (present on most machines; otherwise the
+  login dialog reports the missing DLL). Listings page 100 messages at a time with a
+  **Tải thêm** button instead of capping the view.
 - iOS: local files, S3, WebDAV, encrypted remote files, accounts + encrypted vault
   sync; Telegram file storage and ZIP are not implemented yet. See `ios/README.md`.
