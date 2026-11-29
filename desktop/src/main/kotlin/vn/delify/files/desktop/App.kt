@@ -330,7 +330,7 @@ private fun SidebarItem(
     val background = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else androidx.compose.ui.graphics.Color.Transparent
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = if (compact) Arrangement.Center else Arrangement.Start,
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
