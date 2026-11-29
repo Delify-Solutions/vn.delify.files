@@ -76,6 +76,7 @@ import kotlinx.coroutines.withContext
 import vn.delify.files.crypto.EncFile
 import vn.delify.files.crypto.KeyVault
 import vn.delify.files.data.RemoteEntry
+import vn.delify.files.desktop.RemoteCache
 import vn.delify.files.data.remote.RemoteClient
 import vn.delify.files.desktop.FileChooser
 import vn.delify.files.desktop.ImageLoader
@@ -159,25 +160,41 @@ fun RemoteBrowserScreen(
 
     LaunchedEffect(client, prefix, refreshKey) {
         val active = client ?: return@LaunchedEffect
+        // A manual refresh (or a mutation that calls refresh) is authoritative and drops
+        // the cache; the first open paints the cached page immediately.
+        val cached = if (refreshKey == 0) RemoteCache.load(connection.id, prefix) else null
+        if (cached == null && refreshKey > 0) RemoteCache.clear(connection.id)
+        if (cached != null) {
+            entries = sortEntries(cached.entries)
+            nextCursor = cached.nextCursor
+            loading = false
+        }
         loading = true
         listingError = null
-        nextCursor = null
+        if (cached == null) nextCursor = null
         val result = withContext(Dispatchers.IO) {
             runCatching {
-                val page = active.listPage(prefix, null, PAGE_SIZE)
-                if (page != null) page else {
-                    val listing = active.list(prefix)
-                    vn.delify.files.data.remote.RemotePage(listing.entries)
-                }
+                val paged = active.listPage(prefix, null, PAGE_SIZE)
+                if (paged != null) paged to true
+                else vn.delify.files.data.remote.RemotePage(active.list(prefix).entries) to false
             }
         }
-        result.onSuccess { page ->
-            entries = sortEntries(page.entries)
+        result.onSuccess { (page, paged) ->
+            val merged = if (cached != null) {
+                val known = cached.entries.mapTo(HashSet()) { it.key }
+                sortEntries(cached.entries + page.entries.filterNot { it.key in known })
+            } else {
+                sortEntries(page.entries)
+            }
+            entries = merged
             nextCursor = page.nextCursor
+            if (paged) RemoteCache.save(connection.id, prefix, merged, page.nextCursor)
         }
         result.onFailure {
-            entries = emptyList()
-            nextCursor = null
+            if (cached == null) {
+                entries = emptyList()
+                nextCursor = null
+            }
             listingError = humanizeError(it)
         }
         loading = false
@@ -200,6 +217,7 @@ fun RemoteBrowserScreen(
                     val appended = page.entries.filterNot { it.key in known }
                     entries = sortEntries(entries + appended)
                     nextCursor = page.nextCursor
+                    RemoteCache.save(connection.id, prefix, entries, nextCursor)
                 }
             }.onFailure {
                 TransferCenter.notifyError("Không tải thêm được: ${humanizeError(it)}")
