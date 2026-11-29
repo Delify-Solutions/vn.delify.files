@@ -103,13 +103,18 @@ jobs:
 
       # The image already ships WiX 3.14 but leaves it off PATH; jpackage needs
       # candle.exe/light.exe on PATH. Reinstalling with a pinned version exits 1.
-      - name: WiX toolset for the MSI
+      - name: WiX toolset and short temp path for the MSI
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $wix = "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin"
           if (Test-Path $wix) { $wix | Out-File -Append -Encoding utf8 $env:GITHUB_PATH }
           Get-ChildItem $wix -Filter 'candle.exe' -ErrorAction SilentlyContinue | Select-Object FullName
+          # light.exe exits 311 on the runner's 8.3-mangled %TEMP% (\Users\RUNNER~1):
+          # a short, plain path keeps every wixobj and source file resolvable.
+          New-Item -ItemType Directory -Force C:\t | Out-Null
+          "TMP=C:\t" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          "TEMP=C:\t" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
       - name: Import macOS signing certificate
         if: runner.os == 'macOS' && env.MAC_CERT_B64 != ''
