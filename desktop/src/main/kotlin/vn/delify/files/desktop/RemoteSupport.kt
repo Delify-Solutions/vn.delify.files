@@ -6,6 +6,7 @@ import vn.delify.files.data.ProviderType
 import vn.delify.files.data.remote.RemoteClient
 import vn.delify.files.data.remote.S3Client
 import vn.delify.files.data.remote.WebDavClient
+import vn.delify.files.desktop.telegram.TelegramRemoteClient
 import vn.delify.files.util.joinPrefix
 import vn.delify.files.util.nameFromKey
 import vn.delify.files.util.safeName
@@ -14,14 +15,14 @@ import java.io.File
 import java.io.IOException
 import java.util.Locale
 
-/** Builds remote clients. Telegram is intentionally unsupported on desktop (TDLib is Android-only). */
+/** Builds remote clients. Telegram runs on TDLib through JNA (see `telegram/`). */
 object RemoteSupport {
-    fun isSupported(type: ProviderType): Boolean = type != ProviderType.TELEGRAM
+    fun isSupported(type: ProviderType): Boolean = true
 
     fun client(connection: Connection): RemoteClient = when (connection.type) {
         ProviderType.S3 -> S3Client(connection)
         ProviderType.WEBDAV -> WebDavClient(connection)
-        ProviderType.TELEGRAM -> throw UnsupportedOperationException("Telegram chưa hỗ trợ trên desktop")
+        ProviderType.TELEGRAM -> TelegramRemoteClient(connection)
     }
 
     fun uniqueFile(dir: File, name: String): File {

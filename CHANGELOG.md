@@ -11,6 +11,12 @@
   local server, and a session saved with `http://127.0.0.1:8787` by an older build is
   migrated to production on first load.
 
+### Telegram on desktop (macOS)
+- TDLib 1.8.71 ships inside the app (`libtdjson.dylib` + OpenSSL relinked to `@rpath`,
+  extracted and loaded with JNA). Storage = Saved Messages, same as Android: phone →
+  code → 2FA, session kept on disk, upload/download/delete via the shared `RemoteClient`.
+- Windows packaging still needs `tdjson.dll` (Phase B).
+
 ### Accounts
 
 - Desktop OAuth works against production: the relay now accepts an ephemeral loopback

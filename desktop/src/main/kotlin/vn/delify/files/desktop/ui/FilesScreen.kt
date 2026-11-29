@@ -489,7 +489,7 @@ fun FilesScreen(
                             if (connections.isEmpty()) {
                                 "Chưa có kho — thêm trong mục Kho lưu trữ."
                             } else {
-                                "Chưa có kho hỗ trợ desktop (Telegram chưa khả dụng)."
+                                "Chưa có kho lưu trữ nào dùng được."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,

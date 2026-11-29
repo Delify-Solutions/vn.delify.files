@@ -65,6 +65,7 @@ fun StoragesScreen(
     onOpenRemote: (String) -> Unit,
 ) {
     var pickerOpen by remember { mutableStateOf(false) }
+    var telegramLogin by remember { mutableStateOf(false) }
     var editorTarget by remember { mutableStateOf<Pair<StoragePreset, Connection?>?>(null) }
     var deleting by remember { mutableStateOf<StoredConnection?>(null) }
 
@@ -131,6 +132,12 @@ fun StoragesScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 20.dp),
             ) {
+                item {
+                    TelegramStorageCard(
+                        connected = connections.any { it.connection.type == ProviderType.TELEGRAM },
+                        onConnect = { telegramLogin = true },
+                    )
+                }
                 items(connections, key = { it.connection.id }) { stored ->
                     StorageCard(
                         stored = stored,
@@ -146,6 +153,27 @@ fun StoragesScreen(
                 }
             }
         }
+    }
+
+    if (telegramLogin) {
+        TelegramLoginDialog(
+            onLoggedIn = { name ->
+                telegramLogin = false
+                val existing = connections.firstOrNull { it.connection.type == ProviderType.TELEGRAM }
+                val connection = existing?.connection ?: Connection(
+                    id = "telegram-saved",
+                    name = "Telegram Saved Messages",
+                    type = ProviderType.TELEGRAM,
+                )
+                val error = repository.save(StoredConnection(connection = connection, presetId = "telegram"))
+                if (error == null) {
+                    TransferCenter.notify("Telegram đã kết nối${if (name.isNotBlank()) ": $name" else ""}")
+                } else {
+                    TransferCenter.notifyError("Không lưu được kho Telegram: $error")
+                }
+            },
+            onDismiss = { telegramLogin = false },
+        )
     }
 
     if (pickerOpen) {
@@ -257,14 +285,6 @@ private fun StorageCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!supported) {
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        "Chưa hỗ trợ trên desktop — TDLib chỉ có bản Android.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.tertiary,
-                    )
-                }
             }
             Spacer(Modifier.width(12.dp))
             Button(onClick = onOpen, enabled = supported) {
@@ -281,6 +301,48 @@ private fun StorageCard(
                     contentDescription = "Xoá ${connection.name}",
                     tint = MaterialTheme.colorScheme.error,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TelegramStorageCard(
+    connected: Boolean,
+    onConnect: () -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ProviderTile(
+                presetId = "telegram",
+                fallbackText = "TG",
+                colorArgb = presetColor("telegram"),
+                modifier = Modifier.size(46.dp),
+            )
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Telegram Saved Messages", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.width(8.dp))
+                    TypeBadge(ProviderType.TELEGRAM)
+                }
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    "Tệp nằm trong Saved Messages của tài khoản Telegram; đăng nhập bằng SĐT và mã xác thực.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Button(onClick = onConnect) {
+                Text(if (connected) "Đăng nhập lại" else "Đăng nhập")
             }
         }
     }
@@ -391,7 +453,7 @@ private fun ProviderPickerDialog(
                         }
                     }
                     Text(
-                        "Telegram chưa hỗ trợ trên desktop vì thư viện TDLib chỉ phát hành cho Android.",
+                        "Telegram dùng chung tài khoản với app Android nhưng là phiên TDLib riêng trên máy này.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

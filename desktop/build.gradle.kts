@@ -1,4 +1,5 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import java.util.Properties
 
 plugins {
     kotlin("jvm")
@@ -26,9 +27,36 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.json:json:20240303")
+    // Calls TDLib's C JSON API directly, so one Kotlin binding serves macOS and Windows.
+    implementation("net.java.dev.jna:jna:5.14.0")
 
     testImplementation("junit:junit:4.13.2")
 }
+
+/*
+ * Telegram credentials come from local.properties (same values the Android app uses) and are
+ * baked into a tiny resource. TDLib needs them before it can authorise a session.
+ */
+val telegramProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val telegramResourceDir = layout.buildDirectory.dir("generated/telegram-resources")
+val generateTelegramApi = tasks.register("generateTelegramApi") {
+    val apiId = telegramProps.getProperty("TELEGRAM_API_ID").orEmpty()
+    val apiHash = telegramProps.getProperty("TELEGRAM_API_HASH").orEmpty()
+    val target = telegramResourceDir
+    inputs.property("apiId", apiId)
+    inputs.property("apiHash", apiHash)
+    outputs.dir(target)
+    doLast {
+        val file = target.get().file("telegram-api.properties").asFile
+        file.parentFile.mkdirs()
+        file.writeText("apiId=$apiId\napiHash=$apiHash\n")
+    }
+}
+sourceSets.main { resources.srcDir(telegramResourceDir) }
+tasks.named("processResources") { dependsOn(generateTelegramApi) }
 
 compose.desktop {
     application {
