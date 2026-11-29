@@ -11,6 +11,8 @@ data class CachedPage(
     val entries: List<RemoteEntry>,
     val nextCursor: String?,
     val savedAt: Long,
+    /** Cursor of the server-side metadata index, so the next pull only asks for deltas. */
+    val serverCursor: Long = 0L,
 )
 
 /**
@@ -46,10 +48,21 @@ object RemoteCache {
                 lastModified = item.optLong("lastModified", 0L),
             )
         }
-        return CachedPage(entries, page.optString("nextCursor").takeIf { it.isNotBlank() }, page.optLong("savedAt", 0L))
+        return CachedPage(
+            entries = entries,
+            nextCursor = page.optString("nextCursor").takeIf { it.isNotBlank() },
+            savedAt = page.optLong("savedAt", 0L),
+            serverCursor = page.optLong("serverCursor", 0L),
+        )
     }
 
-    fun save(connectionId: String, prefix: String, entries: List<RemoteEntry>, nextCursor: String?) {
+    fun save(
+        connectionId: String,
+        prefix: String,
+        entries: List<RemoteEntry>,
+        nextCursor: String?,
+        serverCursor: Long? = null,
+    ) {
         if (entries.isEmpty()) return
         val root = read(connectionId) ?: JSONObject().put("version", VERSION).put("prefixes", JSONObject())
         val prefixes = root.optJSONObject("prefixes") ?: JSONObject()
@@ -64,12 +77,14 @@ object RemoteCache {
                     .put("lastModified", entry.lastModified),
             )
         }
+        val previousCursor = prefixes.optJSONObject(prefix)?.optLong("serverCursor", 0L) ?: 0L
         prefixes.put(
             prefix,
             JSONObject()
                 .put("entries", array)
                 .put("nextCursor", nextCursor ?: "")
-                .put("savedAt", System.currentTimeMillis()),
+                .put("savedAt", System.currentTimeMillis())
+                .put("serverCursor", serverCursor ?: previousCursor),
         )
         root.put("version", VERSION).put("prefixes", prefixes)
         write(connectionId, root)

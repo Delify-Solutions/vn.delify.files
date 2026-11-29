@@ -10,6 +10,7 @@ import { registerConfigRoutes } from "./routes/config";
 import { registerCheckoutRoutes } from "./routes/checkout";
 import { registerAdminAuthRoutes } from "./routes/adminAuth";
 import { registerAdRoutes } from "./routes/ads";
+import { registerRemoteIndexRoutes } from "./routes/remoteIndex";
 import { expireOrders } from "./payments/reconcile";
 import { handleSepayWebhook } from "./payments/webhook";
 import type { App } from "./session";
@@ -52,6 +53,7 @@ export function createApp(): App {
   registerCheckoutRoutes(app);
   registerAdminAuthRoutes(app);
   registerAdRoutes(app);
+  registerRemoteIndexRoutes(app);
   registerConfigRoutes(app);
 
   app.onError((err, c) => {

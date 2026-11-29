@@ -77,6 +77,7 @@ import vn.delify.files.crypto.EncFile
 import vn.delify.files.crypto.KeyVault
 import vn.delify.files.data.RemoteEntry
 import vn.delify.files.desktop.RemoteCache
+import vn.delify.files.desktop.RemoteIndexClient
 import vn.delify.files.data.remote.RemoteClient
 import vn.delify.files.desktop.FileChooser
 import vn.delify.files.desktop.ImageLoader
@@ -172,6 +173,27 @@ fun RemoteBrowserScreen(
         loading = true
         listingError = null
         if (cached == null) nextCursor = null
+
+        // Server metadata index: paint entries another device already uploaded before
+        // Telegram answers, and learn about deletions made elsewhere.
+        var serverCursor = cached?.serverCursor ?: 0L
+        if (RemoteIndexClient.isAvailable()) {
+            val pulled = withContext(Dispatchers.IO) {
+                runCatching { RemoteIndexClient.pull(connection.id, prefix, serverCursor) }.getOrNull()
+            }
+            if (pulled != null && pulled.entries.isNotEmpty()) {
+                val deletedKeys = pulled.entries.filter { it.deleted }.mapTo(HashSet()) { it.key }
+                val base = entries.filterNot { it.key in deletedKeys }
+                val known = base.mapTo(HashSet()) { it.key }
+                val upserts = pulled.entries
+                    .filterNot { it.deleted }
+                    .map(RemoteIndexClient::toRemoteEntry)
+                    .filterNot { it.key in known }
+                entries = sortEntries(base + upserts)
+                serverCursor = pulled.cursor
+                RemoteCache.save(connection.id, prefix, entries, nextCursor ?: cached?.nextCursor, serverCursor)
+            }
+        }
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 val paged = active.listPage(prefix, null, PAGE_SIZE)
@@ -180,15 +202,24 @@ fun RemoteBrowserScreen(
             }
         }
         result.onSuccess { (page, paged) ->
-            val merged = if (cached != null) {
-                val known = cached.entries.mapTo(HashSet()) { it.key }
-                sortEntries(cached.entries + page.entries.filterNot { it.key in known })
-            } else {
-                sortEntries(page.entries)
-            }
+            val known = entries.mapTo(HashSet()) { it.key }
+            val merged = sortEntries(entries + page.entries.filterNot { it.key in known })
             entries = merged
             nextCursor = page.nextCursor
-            if (paged) RemoteCache.save(connection.id, prefix, merged, page.nextCursor)
+            if (paged) {
+                val pushed = withContext(Dispatchers.IO) {
+                    runCatching {
+                        RemoteIndexClient.push(
+                            connection.id,
+                            prefix,
+                            page.entries.map(RemoteIndexClient::toIndexEntry),
+                            emptyList(),
+                        )
+                    }.getOrNull()
+                }
+                if (pushed != null) serverCursor = pushed
+                RemoteCache.save(connection.id, prefix, merged, page.nextCursor, serverCursor)
+            }
         }
         result.onFailure {
             if (cached == null) {
@@ -470,6 +501,9 @@ fun RemoteBrowserScreen(
             busy = false
             if (error == null) {
                 TransferCenter.success(id, "Đã xoá ${nameFromKey(entry.key)}")
+                scope.launch(Dispatchers.IO) {
+                    runCatching { RemoteIndexClient.push(connection.id, prefix, emptyList(), listOf(entry.key)) }
+                }
                 refresh()
             } else {
                 TransferCenter.error(id, "Xoá thất bại: ${humanizeError(error)}")

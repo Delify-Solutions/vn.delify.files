@@ -19,6 +19,10 @@
   found via `SetDllDirectoryW`. Requires the MSVC 2015–2022 runtime.
 - Saved Messages pages through **Tải thêm** (100 messages per request) instead of showing
   only the newest 100.
+- Server metadata index (`/remote-index`, D1 `remote_index`): listings sync as metadata only
+  (key, name, size, message id, optional sha256) so another signed-in device paints the
+  library before Telegram answers; deletions are tombstones and pulls are cursor-based
+  (`?since=`). Migration `0008_remote_index.sql` applied to production.
 - The last listing of a paged backend is cached locally (`<config>/cache/remote-*.json`):
   the screen paints it immediately and refreshes page 1 in the background; a manual
   refresh or an upload/delete drops the cache so deletions are not hidden.
