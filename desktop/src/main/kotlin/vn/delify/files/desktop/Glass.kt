@@ -43,26 +43,26 @@ fun Modifier.liquidGlass(
     }
     val sheen = Brush.linearGradient(
         colors = listOf(
-            Color.White.copy(alpha = if (strong) 0.22f else 0.16f),
-            Color.White.copy(alpha = 0.03f),
+            Color.White.copy(alpha = if (strong) 0.09f else 0.06f),
+            Color.White.copy(alpha = 0.012f),
         ),
     )
     val rim = Brush.linearGradient(
         colors = listOf(
-            Color.White.copy(alpha = if (strong) 0.55f else 0.42f),
-            Color.White.copy(alpha = 0.07f),
-            Color.White.copy(alpha = 0.24f),
+            Color.White.copy(alpha = if (strong) 0.24f else 0.18f),
+            Color.White.copy(alpha = 0.03f),
+            Color.White.copy(alpha = 0.10f),
         ),
     )
     this
         .shadow(
-            elevation = if (strong) 28.dp else 14.dp,
+            elevation = if (strong) 24.dp else 12.dp,
             shape = shape,
             ambientColor = Color.Black.copy(alpha = 0.55f),
             spotColor = Color.Black.copy(alpha = 0.35f),
         )
         .clip(shape)
-        .background(tint.copy(alpha = if (strong) 0.58f else 0.40f), shape)
+        .background(tint.copy(alpha = if (strong) 0.86f else 0.74f), shape)
         .background(sheen, shape)
         .border(1.dp, rim, shape)
 }
@@ -77,14 +77,14 @@ fun GlassBackdrop(modifier: Modifier = Modifier) {
     Canvas(modifier.fillMaxSize()) {
         drawRect(
             Brush.verticalGradient(
-                listOf(Color(0xFF0A1120), Color(0xFF0C1524), Color(0xFF0A0F18)),
+                listOf(Color(0xFF070A10), Color(0xFF0A0F18), Color(0xFF080B11)),
             ),
         )
         val width = size.width
         val height = size.height
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0x995B9CFF), Color(0x335B9CFF), Color.Transparent),
+                colors = listOf(Color(0x405B9CFF), Color(0x145B9CFF), Color.Transparent),
                 center = Offset(width * 0.82f, height * 0.06f),
                 radius = size.maxDimension * 0.55f,
             ),
@@ -93,7 +93,7 @@ fun GlassBackdrop(modifier: Modifier = Modifier) {
         )
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0x774FD1C5), Color(0x224FD1C5), Color.Transparent),
+                colors = listOf(Color(0x2E4FD1C5), Color(0x0F4FD1C5), Color.Transparent),
                 center = Offset(width * 0.06f, height * 0.92f),
                 radius = size.maxDimension * 0.5f,
             ),
@@ -102,7 +102,7 @@ fun GlassBackdrop(modifier: Modifier = Modifier) {
         )
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0x55B48CFF), Color(0x1AB48CFF), Color.Transparent),
+                colors = listOf(Color(0x26B48CFF), Color(0x0AB48CFF), Color.Transparent),
                 center = Offset(width * 0.35f, height * 0.45f),
                 radius = size.maxDimension * 0.42f,
             ),
@@ -137,10 +137,10 @@ fun GlassPanel(
         return
     }
     val sheen = Brush.linearGradient(
-        listOf(Color.White.copy(alpha = if (strong) 0.22f else 0.16f), Color.White.copy(alpha = 0.03f)),
+        listOf(Color.White.copy(alpha = if (strong) 0.08f else 0.05f), Color.White.copy(alpha = 0.012f)),
     )
     val rim = Brush.linearGradient(
-        listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.24f)),
+        listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.04f), Color.White.copy(alpha = 0.10f)),
     )
     Box(
         modifier
@@ -156,7 +156,7 @@ fun GlassPanel(
         Box(
             Modifier
                 .matchParentSize()
-                .background(tint.copy(alpha = if (strong) 0.52f else 0.36f), shape)
+                .background(tint.copy(alpha = if (strong) 0.90f else 0.80f), shape)
                 .background(sheen, shape)
                 .border(1.dp, rim, shape),
         )
