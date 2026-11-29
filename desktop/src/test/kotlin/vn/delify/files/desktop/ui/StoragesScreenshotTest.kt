@@ -1,5 +1,6 @@
 package vn.delify.files.desktop.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -13,6 +14,7 @@ import vn.delify.files.data.Connection
 import vn.delify.files.data.ProviderType
 import vn.delify.files.desktop.ConnectionsRepository
 import vn.delify.files.desktop.DelifyTheme
+import vn.delify.files.desktop.GlassBackdrop
 import vn.delify.files.desktop.StoredConnection
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -43,10 +45,8 @@ class StoragesScreenshotTest {
 
         val scene = ImageComposeScene(width = 1000, height = 700, density = Density(1f)) {
             DelifyTheme {
-                Surface(
-                    color = MaterialTheme.colorScheme.background,
-                    modifier = Modifier.fillMaxSize(),
-                ) {
+                Box(Modifier.fillMaxSize()) {
+                    GlassBackdrop()
                     StoragesScreen(
                         connections = repository.items.value,
                         repository = repository,

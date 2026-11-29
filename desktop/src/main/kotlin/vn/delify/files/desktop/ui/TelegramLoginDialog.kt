@@ -1,5 +1,6 @@
 package vn.delify.files.desktop.ui
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,6 +36,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.launch
+import vn.delify.files.desktop.GlassPanel
+import vn.delify.files.desktop.liquidGlass
 import vn.delify.files.desktop.telegram.TdSession
 import vn.delify.files.desktop.telegram.TgAuth
 
@@ -73,7 +76,10 @@ fun TelegramLoginDialog(
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface) {
+        GlassPanel(
+            modifier = Modifier.width(420.dp),
+            corner = 18.dp,
+        ) {
             Column(Modifier.width(420.dp).padding(22.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Đăng nhập Telegram", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))

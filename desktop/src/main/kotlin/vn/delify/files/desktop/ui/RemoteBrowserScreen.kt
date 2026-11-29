@@ -76,6 +76,7 @@ import kotlinx.coroutines.withContext
 import vn.delify.files.crypto.EncFile
 import vn.delify.files.crypto.KeyVault
 import vn.delify.files.data.RemoteEntry
+import vn.delify.files.desktop.liquidGlass
 import vn.delify.files.desktop.RemoteCache
 import vn.delify.files.desktop.RemoteIndexClient
 import vn.delify.files.data.remote.RemoteClient
@@ -577,9 +578,9 @@ fun RemoteBrowserScreen(
             }
             Spacer(Modifier.height(12.dp))
             Surface(
-                color = MaterialTheme.colorScheme.surface,
+                color = Color.Transparent,
                 shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().liquidGlass(14.dp),
             ) {
                 Column(Modifier.padding(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

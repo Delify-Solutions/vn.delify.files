@@ -1,5 +1,6 @@
 package vn.delify.files.desktop.ui
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -58,6 +59,8 @@ import kotlinx.coroutines.withContext
 import vn.delify.files.data.Connection
 import vn.delify.files.data.ProviderType
 import vn.delify.files.data.StoragePreset
+import vn.delify.files.desktop.GlassPanel
+import vn.delify.files.desktop.liquidGlass
 import vn.delify.files.desktop.RemoteSupport
 import vn.delify.files.desktop.StoredConnection
 import vn.delify.files.util.humanizeError
@@ -158,10 +161,9 @@ fun ConnectionEditorDialog(
         onDismissRequest = { if (!testing) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Surface(
+        GlassPanel(
             modifier = Modifier.width(700.dp).heightIn(max = 720.dp),
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surface,
+            corner = 16.dp,
         ) {
             Column(Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

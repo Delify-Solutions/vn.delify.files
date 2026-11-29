@@ -1,5 +1,6 @@
 package vn.delify.files.desktop.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -12,6 +13,7 @@ import org.junit.Test
 import vn.delify.files.data.Connection
 import vn.delify.files.data.ProviderType
 import vn.delify.files.desktop.DelifyTheme
+import vn.delify.files.desktop.GlassBackdrop
 import vn.delify.files.desktop.StoredConnection
 import java.io.File
 
@@ -42,7 +44,8 @@ class FilesScreenshotTest {
         )
         val scene = ImageComposeScene(width = 1000, height = 620, density = Density(1f)) {
             DelifyTheme {
-                Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize()) {
+                    GlassBackdrop()
                     FilesScreen(connections = drives, onOpenRemote = {}, onAddStorage = {})
                 }
             }

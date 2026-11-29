@@ -1,5 +1,6 @@
 package vn.delify.files.desktop.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -11,6 +12,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import vn.delify.files.desktop.DelifyTheme
+import vn.delify.files.desktop.GlassBackdrop
 import vn.delify.files.desktop.ImageLoader
 import vn.delify.files.desktop.account.AccountUiState
 import vn.delify.files.desktop.account.VaultStatus
@@ -98,10 +100,8 @@ class AccountScreenshotsTest {
             density = Density(1f),
         ) {
             DelifyTheme {
-                Surface(
-                    color = MaterialTheme.colorScheme.background,
-                    modifier = Modifier.fillMaxSize(),
-                ) {
+                Box(Modifier.fillMaxSize()) {
+                    GlassBackdrop()
                     AccountScreen(
                         state = state,
                         onSetServerUrl = { true },

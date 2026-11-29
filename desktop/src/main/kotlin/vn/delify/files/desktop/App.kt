@@ -1,6 +1,7 @@
 package vn.delify.files.desktop
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -74,7 +76,9 @@ fun DelifyApp(repository: ConnectionsRepository, account: AccountController) {
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize()) {
+    GlassBackdrop()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxWidth < 900.dp
         Row(Modifier.fillMaxSize()) {
             Sidebar(
@@ -153,6 +157,7 @@ fun DelifyApp(repository: ConnectionsRepository, account: AccountController) {
             }
         }
     }
+    }
 }
 
 @Composable
@@ -167,8 +172,11 @@ private fun Sidebar(
     onOpenVault: () -> Unit,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.width(if (compact) 76.dp else 230.dp).fillMaxHeight(),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.52f),
+        modifier = Modifier
+            .width(if (compact) 76.dp else 230.dp)
+            .fillMaxHeight()
+            .border(1.dp, Color.White.copy(alpha = 0.07f)),
     ) {
         Column(Modifier.padding(12.dp)) {
             Row(

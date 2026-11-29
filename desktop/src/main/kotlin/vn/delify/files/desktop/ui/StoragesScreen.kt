@@ -1,5 +1,6 @@
 package vn.delify.files.desktop.ui
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +53,8 @@ import vn.delify.files.data.Connection
 import vn.delify.files.data.ProviderType
 import vn.delify.files.data.StoragePreset
 import vn.delify.files.data.StoragePresets
+import vn.delify.files.desktop.GlassPanel
+import vn.delify.files.desktop.liquidGlass
 import vn.delify.files.desktop.ConnectionsJson
 import vn.delify.files.desktop.ConnectionsRepository
 import vn.delify.files.desktop.RemoteSupport
@@ -90,9 +93,9 @@ fun StoragesScreen(
         if (connections.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Surface(
-                    color = MaterialTheme.colorScheme.surface,
+                    color = Color.Transparent,
                     shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier.widthIn(max = 520.dp),
+                    modifier = Modifier.widthIn(max = 520.dp).liquidGlass(18.dp),
                 ) {
                     Column(
                         modifier = Modifier.padding(30.dp),
@@ -237,9 +240,9 @@ private fun StorageCard(
     val supported = RemoteSupport.isSupported(connection.type)
     val preset = StoragePresets.byId(stored.presetId)
     Surface(
-        color = MaterialTheme.colorScheme.surface,
+        color = Color.Transparent,
         shape = RoundedCornerShape(14.dp),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().liquidGlass(14.dp),
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -312,9 +315,9 @@ private fun TelegramStorageCard(
     onConnect: () -> Unit,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surface,
+        color = Color.Transparent,
         shape = RoundedCornerShape(14.dp),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().liquidGlass(14.dp),
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -374,10 +377,9 @@ private fun ProviderPickerDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Surface(
+        GlassPanel(
             modifier = Modifier.width(780.dp).heightIn(max = 680.dp),
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surface,
+            corner = 18.dp,
         ) {
             Column(Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

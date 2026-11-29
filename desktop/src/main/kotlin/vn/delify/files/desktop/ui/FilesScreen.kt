@@ -1,5 +1,6 @@
 package vn.delify.files.desktop.ui
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import vn.delify.files.data.ProviderType
+import vn.delify.files.desktop.liquidGlass
 import vn.delify.files.desktop.StoredConnection
 
 /**
@@ -56,9 +58,9 @@ fun FilesScreen(
         if (connections.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Surface(
-                    color = MaterialTheme.colorScheme.surface,
+                    color = Color.Transparent,
                     shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier.width(520.dp),
+                    modifier = Modifier.width(520.dp).liquidGlass(18.dp),
                 ) {
                     Column(
                         modifier = Modifier.padding(30.dp),
@@ -107,9 +109,9 @@ fun FilesScreen(
 private fun DriveCard(stored: StoredConnection, onOpen: () -> Unit) {
     val connection = stored.connection
     Surface(
-        color = MaterialTheme.colorScheme.surface,
+        color = Color.Transparent,
         shape = RoundedCornerShape(14.dp),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().liquidGlass(14.dp),
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             ProviderTile(
