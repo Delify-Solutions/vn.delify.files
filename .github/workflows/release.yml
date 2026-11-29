@@ -135,7 +135,7 @@ jobs:
       - name: Show MSI packaging log
         if: failure() && runner.os == 'Windows'
         shell: pwsh
-        run: Get-ChildItem -Recurse desktop/build/compose/logs | ForEach-Object { "== $($_.FullName)"; Get-Content -Raw $_.FullName }
+        run: Get-ChildItem -Recurse -File desktop/build/compose/logs | ForEach-Object { "== $($_.FullName)"; Get-Content -Raw $_.FullName }
 
       - name: Sign the macOS app
         if: runner.os == 'macOS' && env.MAC_CERT_B64 != ''
