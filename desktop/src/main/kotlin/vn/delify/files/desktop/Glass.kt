@@ -25,12 +25,22 @@ import androidx.compose.ui.unit.dp
  * composable, so the illusion comes from [GlassBackdrop] blobs showing through the tint —
  * keep glass layers on top of it and never over a flat black window.
  */
+/** macOS gets the glass treatment; Windows keeps the flat, high-contrast theme. */
+object GlassStyle {
+    val enabled: Boolean = System.getProperty("os.name").orEmpty().lowercase().contains("mac")
+}
+
 fun Modifier.liquidGlass(
     corner: Dp = 18.dp,
     strong: Boolean = false,
 ): Modifier = composed {
     val shape = RoundedCornerShape(corner)
     val tint = MaterialTheme.colorScheme.surface
+    if (!GlassStyle.enabled) {
+        return@composed clip(shape)
+            .background(tint, shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+    }
     val sheen = Brush.linearGradient(
         colors = listOf(
             Color.White.copy(alpha = if (strong) 0.22f else 0.16f),
@@ -60,6 +70,10 @@ fun Modifier.liquidGlass(
 /** Colour blobs the glass layers refract. Sits behind every screen. */
 @Composable
 fun GlassBackdrop(modifier: Modifier = Modifier) {
+    if (!GlassStyle.enabled) {
+        androidx.compose.foundation.layout.Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        return
+    }
     Canvas(modifier.fillMaxSize()) {
         drawRect(
             Brush.verticalGradient(
@@ -111,6 +125,17 @@ fun GlassPanel(
 ) {
     val shape = RoundedCornerShape(corner)
     val tint = MaterialTheme.colorScheme.surface
+    if (!GlassStyle.enabled) {
+        Box(
+            modifier
+                .clip(shape)
+                .background(tint, shape)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
+        ) {
+            content()
+        }
+        return
+    }
     val sheen = Brush.linearGradient(
         listOf(Color.White.copy(alpha = if (strong) 0.22f else 0.16f), Color.White.copy(alpha = 0.03f)),
     )

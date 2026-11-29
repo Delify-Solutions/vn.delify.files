@@ -172,11 +172,14 @@ private fun Sidebar(
     onOpenVault: () -> Unit,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.52f),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = if (GlassStyle.enabled) 0.52f else 1f),
         modifier = Modifier
             .width(if (compact) 76.dp else 230.dp)
             .fillMaxHeight()
-            .border(1.dp, Color.White.copy(alpha = 0.07f)),
+            .border(
+                width = 1.dp,
+                color = if (GlassStyle.enabled) Color.White.copy(alpha = 0.07f) else MaterialTheme.colorScheme.outlineVariant,
+            ),
     ) {
         Column(Modifier.padding(12.dp)) {
             Row(
