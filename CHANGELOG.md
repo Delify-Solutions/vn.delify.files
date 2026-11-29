@@ -4,9 +4,10 @@
 
 ### Desktop
 
-- The Files tab is a **library the app owns**: folders are created in-app, files are
-  imported into it, and "Xuất ra máy" copies them back out. Browsing no longer walks the
-  machine's home directory, and breadcrumbs never show disk paths.
+- The Files tab is the **drive list**: each connected storage (S3, WebDAV, Telegram) is a
+  drive whose contents live at the provider. Opening a drive browses it remotely (upload,
+  folder, preview, paging, index); the app never walks the machine's home directory.
+  Local files are only touched when the user picks one to upload.
 - Account screen defaults to `https://zipfile.delify.vn`; the hint no longer suggests a
   local server, and a session saved with `http://127.0.0.1:8787` by an older build is
   migrated to production on first load.

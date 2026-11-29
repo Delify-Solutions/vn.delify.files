@@ -311,3 +311,7 @@ fun LabeledValue(label: String, value: String) {
         Text(value, style = MaterialTheme.typography.bodyMedium)
     }
 }
+
+/** Brand color for a connection tile, falling back to a neutral gray. */
+fun presetColor(presetId: String?): Long =
+    presetId?.let { vn.delify.files.data.StoragePresets.byId(it)?.colorArgb } ?: 0xFF6D7A8A

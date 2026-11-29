@@ -63,16 +63,12 @@ fun DelifyApp(repository: ConnectionsRepository, account: AccountController) {
     val accountState by account.state.collectAsState()
     var section by remember { mutableStateOf(Section.FILES) }
     var remoteConnectionId by remember { mutableStateOf<String?>(null) }
-    var selectedStorageId by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         account.initialize()
     }
 
     LaunchedEffect(connections) {
-        if (selectedStorageId != null && connections.none { it.connection.id == selectedStorageId }) {
-            selectedStorageId = null
-        }
         if (remoteConnectionId != null && connections.none { it.connection.id == remoteConnectionId }) {
             remoteConnectionId = null
         }
@@ -118,8 +114,8 @@ fun DelifyApp(repository: ConnectionsRepository, account: AccountController) {
                         )
                         section == Section.FILES -> FilesScreen(
                             connections = connections,
-                            selectedStorageId = selectedStorageId,
-                            onSelectStorage = { selectedStorageId = it },
+                            onOpenRemote = { remoteConnectionId = it },
+                            onAddStorage = { section = Section.STORAGES },
                         )
                         section == Section.STORAGES -> StoragesScreen(
                             connections = connections,
