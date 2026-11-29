@@ -101,9 +101,15 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y fakeroot rpm
 
+      # The image already ships WiX 3.14 but leaves it off PATH; jpackage needs
+      # candle.exe/light.exe on PATH. Reinstalling with a pinned version exits 1.
       - name: WiX toolset for the MSI
         if: runner.os == 'Windows'
-        run: choco install wixtoolset --version=3.14.1 -y --no-progress
+        shell: pwsh
+        run: |
+          $wix = "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin"
+          if (Test-Path $wix) { $wix | Out-File -Append -Encoding utf8 $env:GITHUB_PATH }
+          Get-ChildItem $wix -Filter 'candle.exe' -ErrorAction SilentlyContinue | Select-Object FullName
 
       - name: Import macOS signing certificate
         if: runner.os == 'macOS' && env.MAC_CERT_B64 != ''
